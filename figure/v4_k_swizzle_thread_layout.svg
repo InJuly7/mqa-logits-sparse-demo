@@ -1,0 +1,2517 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4500" height="3910" viewBox="0 0 4500 3910">
+<title>v4：K 的 XOR swizzle，GMem → SMem → Reg</title><style>text{font-family:"Noto Sans CJK SC","Noto Sans CJK JP",Arial,sans-serif;fill:#263445}</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#526174"/></marker></defs>
+<rect x="0" y="0" width="4500" height="3910" fill="#f2f5fa" stroke="none" stroke-width="1" rx="0"/>
+<text x="80" y="73" font-size="42" text-anchor="start" font-weight="bold">v4 · K XOR swizzle</text>
+<rect x="900" y="43" width="40" height="30" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="960" y="69" font-size="25" text-anchor="start" font-weight="normal">L0–L15</text>
+<rect x="1410" y="43" width="40" height="30" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1470" y="69" font-size="25" text-anchor="start" font-weight="normal">L16–L31</text>
+<rect x="1920" y="43" width="40" height="30" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1980" y="69" font-size="25" text-anchor="start" font-weight="normal">L32–L47</text>
+<rect x="2430" y="43" width="40" height="30" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2490" y="69" font-size="25" text-anchor="start" font-weight="normal">L48–L63</text>
+<rect x="3000" y="43" width="40" height="30" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+<text x="3060" y="69" font-size="25" text-anchor="start" font-weight="normal">L0</text>
+<rect x="3300" y="43" width="40" height="30" fill="none" stroke="#096de0" stroke-width="4" rx="0"/>
+<text x="3360" y="69" font-size="25" text-anchor="start" font-weight="normal">T1 · D[0:16]</text>
+<text x="80" y="123" font-size="25" text-anchor="start" font-weight="normal">T = tile token · S = SMem 16 B slot · cell = 16 FP8</text>
+<rect x="40" y="160" width="4420" height="1810" fill="white" stroke="#d5deea" stroke-width="2" rx="16"/>
+<rect x="40" y="160" width="4420" height="78" fill="#e6edf7" stroke="none" stroke-width="0" rx="16"/>
+<text x="80" y="212" font-size="34" text-anchor="start" font-weight="bold">01   GMem k → SMem sk</text>
+<path d="M1880 1075 H2450" stroke="#526174" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
+<text x="220" y="303" font-size="32" text-anchor="start" font-weight="bold">GMem · page + i × 2048</text>
+<text x="220" y="352" font-size="25" text-anchor="start" font-weight="normal">16 × 128 FP8 · L = load lane</text>
+<text x="2700" y="303" font-size="32" text-anchor="start" font-weight="bold">SMem · sk[2048]</text>
+<text x="2700" y="352" font-size="25" text-anchor="start" font-weight="normal">16 × 8 slots · L = load lane</text>
+<text x="310.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="490.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="670.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="850.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1030.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1210.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1390.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1570.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="198" y="482" font-size="24" text-anchor="end" font-weight="normal">T0</text>
+<g><title>T0, D[0:16], SMem slot S0; loader L0; sk byte offset 0</title>
+<rect x="220" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L0</text>
+<rect x="222" y="437" width="176" height="80" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>T0, D[16:32], SMem slot S1; loader L1; sk byte offset 16</title>
+<rect x="400" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L1</text>
+</g>
+<g><title>T0, D[32:48], SMem slot S2; loader L2; sk byte offset 32</title>
+<rect x="580" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L2</text>
+</g>
+<g><title>T0, D[48:64], SMem slot S3; loader L3; sk byte offset 48</title>
+<rect x="760" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L3</text>
+</g>
+<g><title>T0, D[64:80], SMem slot S4; loader L4; sk byte offset 64</title>
+<rect x="940" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L4</text>
+</g>
+<g><title>T0, D[80:96], SMem slot S5; loader L5; sk byte offset 80</title>
+<rect x="1120" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L5</text>
+</g>
+<g><title>T0, D[96:112], SMem slot S6; loader L6; sk byte offset 96</title>
+<rect x="1300" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L6</text>
+</g>
+<g><title>T0, D[112:128], SMem slot S7; loader L7; sk byte offset 112</title>
+<rect x="1480" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="484" font-size="26" text-anchor="middle" font-weight="normal">L7</text>
+</g>
+<text x="198" y="566" font-size="24" text-anchor="end" font-weight="normal">T1</text>
+<g><title>T1, D[0:16], SMem slot S1; loader L9; sk byte offset 144</title>
+<rect x="220" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L9</text>
+<rect x="223" y="522" width="174" height="78" fill="none" stroke="#096de0" stroke-width="4" rx="0"/>
+</g>
+<g><title>T1, D[16:32], SMem slot S0; loader L8; sk byte offset 128</title>
+<rect x="400" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L8</text>
+</g>
+<g><title>T1, D[32:48], SMem slot S3; loader L11; sk byte offset 176</title>
+<rect x="580" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L11</text>
+</g>
+<g><title>T1, D[48:64], SMem slot S2; loader L10; sk byte offset 160</title>
+<rect x="760" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L10</text>
+</g>
+<g><title>T1, D[64:80], SMem slot S5; loader L13; sk byte offset 208</title>
+<rect x="940" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L13</text>
+</g>
+<g><title>T1, D[80:96], SMem slot S4; loader L12; sk byte offset 192</title>
+<rect x="1120" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L12</text>
+</g>
+<g><title>T1, D[96:112], SMem slot S7; loader L15; sk byte offset 240</title>
+<rect x="1300" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L15</text>
+</g>
+<g><title>T1, D[112:128], SMem slot S6; loader L14; sk byte offset 224</title>
+<rect x="1480" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="568" font-size="26" text-anchor="middle" font-weight="normal">L14</text>
+</g>
+<text x="198" y="650" font-size="24" text-anchor="end" font-weight="normal">T2</text>
+<g><title>T2, D[0:16], SMem slot S2; loader L18; sk byte offset 288</title>
+<rect x="220" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L18</text>
+</g>
+<g><title>T2, D[16:32], SMem slot S3; loader L19; sk byte offset 304</title>
+<rect x="400" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L19</text>
+</g>
+<g><title>T2, D[32:48], SMem slot S0; loader L16; sk byte offset 256</title>
+<rect x="580" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L16</text>
+</g>
+<g><title>T2, D[48:64], SMem slot S1; loader L17; sk byte offset 272</title>
+<rect x="760" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L17</text>
+</g>
+<g><title>T2, D[64:80], SMem slot S6; loader L22; sk byte offset 352</title>
+<rect x="940" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L22</text>
+</g>
+<g><title>T2, D[80:96], SMem slot S7; loader L23; sk byte offset 368</title>
+<rect x="1120" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L23</text>
+</g>
+<g><title>T2, D[96:112], SMem slot S4; loader L20; sk byte offset 320</title>
+<rect x="1300" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L20</text>
+</g>
+<g><title>T2, D[112:128], SMem slot S5; loader L21; sk byte offset 336</title>
+<rect x="1480" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="652" font-size="26" text-anchor="middle" font-weight="normal">L21</text>
+</g>
+<text x="198" y="734" font-size="24" text-anchor="end" font-weight="normal">T3</text>
+<g><title>T3, D[0:16], SMem slot S3; loader L27; sk byte offset 432</title>
+<rect x="220" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L27</text>
+</g>
+<g><title>T3, D[16:32], SMem slot S2; loader L26; sk byte offset 416</title>
+<rect x="400" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L26</text>
+</g>
+<g><title>T3, D[32:48], SMem slot S1; loader L25; sk byte offset 400</title>
+<rect x="580" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L25</text>
+</g>
+<g><title>T3, D[48:64], SMem slot S0; loader L24; sk byte offset 384</title>
+<rect x="760" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L24</text>
+</g>
+<g><title>T3, D[64:80], SMem slot S7; loader L31; sk byte offset 496</title>
+<rect x="940" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L31</text>
+</g>
+<g><title>T3, D[80:96], SMem slot S6; loader L30; sk byte offset 480</title>
+<rect x="1120" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L30</text>
+</g>
+<g><title>T3, D[96:112], SMem slot S5; loader L29; sk byte offset 464</title>
+<rect x="1300" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L29</text>
+</g>
+<g><title>T3, D[112:128], SMem slot S4; loader L28; sk byte offset 448</title>
+<rect x="1480" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="736" font-size="26" text-anchor="middle" font-weight="normal">L28</text>
+</g>
+<text x="198" y="818" font-size="24" text-anchor="end" font-weight="normal">T4</text>
+<g><title>T4, D[0:16], SMem slot S4; loader L36; sk byte offset 576</title>
+<rect x="220" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L36</text>
+</g>
+<g><title>T4, D[16:32], SMem slot S5; loader L37; sk byte offset 592</title>
+<rect x="400" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L37</text>
+</g>
+<g><title>T4, D[32:48], SMem slot S6; loader L38; sk byte offset 608</title>
+<rect x="580" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L38</text>
+</g>
+<g><title>T4, D[48:64], SMem slot S7; loader L39; sk byte offset 624</title>
+<rect x="760" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L39</text>
+</g>
+<g><title>T4, D[64:80], SMem slot S0; loader L32; sk byte offset 512</title>
+<rect x="940" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L32</text>
+</g>
+<g><title>T4, D[80:96], SMem slot S1; loader L33; sk byte offset 528</title>
+<rect x="1120" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L33</text>
+</g>
+<g><title>T4, D[96:112], SMem slot S2; loader L34; sk byte offset 544</title>
+<rect x="1300" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L34</text>
+</g>
+<g><title>T4, D[112:128], SMem slot S3; loader L35; sk byte offset 560</title>
+<rect x="1480" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="820" font-size="26" text-anchor="middle" font-weight="normal">L35</text>
+</g>
+<text x="198" y="902" font-size="24" text-anchor="end" font-weight="normal">T5</text>
+<g><title>T5, D[0:16], SMem slot S5; loader L45; sk byte offset 720</title>
+<rect x="220" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L45</text>
+</g>
+<g><title>T5, D[16:32], SMem slot S4; loader L44; sk byte offset 704</title>
+<rect x="400" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L44</text>
+</g>
+<g><title>T5, D[32:48], SMem slot S7; loader L47; sk byte offset 752</title>
+<rect x="580" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L47</text>
+</g>
+<g><title>T5, D[48:64], SMem slot S6; loader L46; sk byte offset 736</title>
+<rect x="760" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L46</text>
+</g>
+<g><title>T5, D[64:80], SMem slot S1; loader L41; sk byte offset 656</title>
+<rect x="940" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L41</text>
+</g>
+<g><title>T5, D[80:96], SMem slot S0; loader L40; sk byte offset 640</title>
+<rect x="1120" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L40</text>
+</g>
+<g><title>T5, D[96:112], SMem slot S3; loader L43; sk byte offset 688</title>
+<rect x="1300" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L43</text>
+</g>
+<g><title>T5, D[112:128], SMem slot S2; loader L42; sk byte offset 672</title>
+<rect x="1480" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="904" font-size="26" text-anchor="middle" font-weight="normal">L42</text>
+</g>
+<text x="198" y="986" font-size="24" text-anchor="end" font-weight="normal">T6</text>
+<g><title>T6, D[0:16], SMem slot S6; loader L54; sk byte offset 864</title>
+<rect x="220" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L54</text>
+</g>
+<g><title>T6, D[16:32], SMem slot S7; loader L55; sk byte offset 880</title>
+<rect x="400" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L55</text>
+</g>
+<g><title>T6, D[32:48], SMem slot S4; loader L52; sk byte offset 832</title>
+<rect x="580" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L52</text>
+</g>
+<g><title>T6, D[48:64], SMem slot S5; loader L53; sk byte offset 848</title>
+<rect x="760" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L53</text>
+</g>
+<g><title>T6, D[64:80], SMem slot S2; loader L50; sk byte offset 800</title>
+<rect x="940" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L50</text>
+</g>
+<g><title>T6, D[80:96], SMem slot S3; loader L51; sk byte offset 816</title>
+<rect x="1120" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L51</text>
+</g>
+<g><title>T6, D[96:112], SMem slot S0; loader L48; sk byte offset 768</title>
+<rect x="1300" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L48</text>
+</g>
+<g><title>T6, D[112:128], SMem slot S1; loader L49; sk byte offset 784</title>
+<rect x="1480" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="988" font-size="26" text-anchor="middle" font-weight="normal">L49</text>
+</g>
+<text x="198" y="1070" font-size="24" text-anchor="end" font-weight="normal">T7</text>
+<g><title>T7, D[0:16], SMem slot S7; loader L63; sk byte offset 1008</title>
+<rect x="220" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L63</text>
+</g>
+<g><title>T7, D[16:32], SMem slot S6; loader L62; sk byte offset 992</title>
+<rect x="400" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L62</text>
+</g>
+<g><title>T7, D[32:48], SMem slot S5; loader L61; sk byte offset 976</title>
+<rect x="580" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L61</text>
+</g>
+<g><title>T7, D[48:64], SMem slot S4; loader L60; sk byte offset 960</title>
+<rect x="760" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L60</text>
+</g>
+<g><title>T7, D[64:80], SMem slot S3; loader L59; sk byte offset 944</title>
+<rect x="940" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L59</text>
+</g>
+<g><title>T7, D[80:96], SMem slot S2; loader L58; sk byte offset 928</title>
+<rect x="1120" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L58</text>
+</g>
+<g><title>T7, D[96:112], SMem slot S1; loader L57; sk byte offset 912</title>
+<rect x="1300" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L57</text>
+</g>
+<g><title>T7, D[112:128], SMem slot S0; loader L56; sk byte offset 896</title>
+<rect x="1480" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1072" font-size="26" text-anchor="middle" font-weight="normal">L56</text>
+</g>
+<text x="198" y="1154" font-size="24" text-anchor="end" font-weight="normal">T8</text>
+<g><title>T8, D[0:16], SMem slot S0; loader L0; sk byte offset 1024</title>
+<rect x="220" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L0</text>
+<rect x="222" y="1109" width="176" height="80" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>T8, D[16:32], SMem slot S1; loader L1; sk byte offset 1040</title>
+<rect x="400" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L1</text>
+</g>
+<g><title>T8, D[32:48], SMem slot S2; loader L2; sk byte offset 1056</title>
+<rect x="580" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L2</text>
+</g>
+<g><title>T8, D[48:64], SMem slot S3; loader L3; sk byte offset 1072</title>
+<rect x="760" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L3</text>
+</g>
+<g><title>T8, D[64:80], SMem slot S4; loader L4; sk byte offset 1088</title>
+<rect x="940" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L4</text>
+</g>
+<g><title>T8, D[80:96], SMem slot S5; loader L5; sk byte offset 1104</title>
+<rect x="1120" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L5</text>
+</g>
+<g><title>T8, D[96:112], SMem slot S6; loader L6; sk byte offset 1120</title>
+<rect x="1300" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L6</text>
+</g>
+<g><title>T8, D[112:128], SMem slot S7; loader L7; sk byte offset 1136</title>
+<rect x="1480" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1156" font-size="26" text-anchor="middle" font-weight="normal">L7</text>
+</g>
+<text x="198" y="1238" font-size="24" text-anchor="end" font-weight="normal">T9</text>
+<g><title>T9, D[0:16], SMem slot S1; loader L9; sk byte offset 1168</title>
+<rect x="220" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L9</text>
+</g>
+<g><title>T9, D[16:32], SMem slot S0; loader L8; sk byte offset 1152</title>
+<rect x="400" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L8</text>
+</g>
+<g><title>T9, D[32:48], SMem slot S3; loader L11; sk byte offset 1200</title>
+<rect x="580" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L11</text>
+</g>
+<g><title>T9, D[48:64], SMem slot S2; loader L10; sk byte offset 1184</title>
+<rect x="760" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L10</text>
+</g>
+<g><title>T9, D[64:80], SMem slot S5; loader L13; sk byte offset 1232</title>
+<rect x="940" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L13</text>
+</g>
+<g><title>T9, D[80:96], SMem slot S4; loader L12; sk byte offset 1216</title>
+<rect x="1120" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L12</text>
+</g>
+<g><title>T9, D[96:112], SMem slot S7; loader L15; sk byte offset 1264</title>
+<rect x="1300" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L15</text>
+</g>
+<g><title>T9, D[112:128], SMem slot S6; loader L14; sk byte offset 1248</title>
+<rect x="1480" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1240" font-size="26" text-anchor="middle" font-weight="normal">L14</text>
+</g>
+<text x="198" y="1322" font-size="24" text-anchor="end" font-weight="normal">T10</text>
+<g><title>T10, D[0:16], SMem slot S2; loader L18; sk byte offset 1312</title>
+<rect x="220" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L18</text>
+</g>
+<g><title>T10, D[16:32], SMem slot S3; loader L19; sk byte offset 1328</title>
+<rect x="400" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L19</text>
+</g>
+<g><title>T10, D[32:48], SMem slot S0; loader L16; sk byte offset 1280</title>
+<rect x="580" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L16</text>
+</g>
+<g><title>T10, D[48:64], SMem slot S1; loader L17; sk byte offset 1296</title>
+<rect x="760" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L17</text>
+</g>
+<g><title>T10, D[64:80], SMem slot S6; loader L22; sk byte offset 1376</title>
+<rect x="940" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L22</text>
+</g>
+<g><title>T10, D[80:96], SMem slot S7; loader L23; sk byte offset 1392</title>
+<rect x="1120" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L23</text>
+</g>
+<g><title>T10, D[96:112], SMem slot S4; loader L20; sk byte offset 1344</title>
+<rect x="1300" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L20</text>
+</g>
+<g><title>T10, D[112:128], SMem slot S5; loader L21; sk byte offset 1360</title>
+<rect x="1480" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1324" font-size="26" text-anchor="middle" font-weight="normal">L21</text>
+</g>
+<text x="198" y="1406" font-size="24" text-anchor="end" font-weight="normal">T11</text>
+<g><title>T11, D[0:16], SMem slot S3; loader L27; sk byte offset 1456</title>
+<rect x="220" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L27</text>
+</g>
+<g><title>T11, D[16:32], SMem slot S2; loader L26; sk byte offset 1440</title>
+<rect x="400" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L26</text>
+</g>
+<g><title>T11, D[32:48], SMem slot S1; loader L25; sk byte offset 1424</title>
+<rect x="580" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L25</text>
+</g>
+<g><title>T11, D[48:64], SMem slot S0; loader L24; sk byte offset 1408</title>
+<rect x="760" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L24</text>
+</g>
+<g><title>T11, D[64:80], SMem slot S7; loader L31; sk byte offset 1520</title>
+<rect x="940" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L31</text>
+</g>
+<g><title>T11, D[80:96], SMem slot S6; loader L30; sk byte offset 1504</title>
+<rect x="1120" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L30</text>
+</g>
+<g><title>T11, D[96:112], SMem slot S5; loader L29; sk byte offset 1488</title>
+<rect x="1300" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L29</text>
+</g>
+<g><title>T11, D[112:128], SMem slot S4; loader L28; sk byte offset 1472</title>
+<rect x="1480" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1408" font-size="26" text-anchor="middle" font-weight="normal">L28</text>
+</g>
+<text x="198" y="1490" font-size="24" text-anchor="end" font-weight="normal">T12</text>
+<g><title>T12, D[0:16], SMem slot S4; loader L36; sk byte offset 1600</title>
+<rect x="220" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L36</text>
+</g>
+<g><title>T12, D[16:32], SMem slot S5; loader L37; sk byte offset 1616</title>
+<rect x="400" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L37</text>
+</g>
+<g><title>T12, D[32:48], SMem slot S6; loader L38; sk byte offset 1632</title>
+<rect x="580" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L38</text>
+</g>
+<g><title>T12, D[48:64], SMem slot S7; loader L39; sk byte offset 1648</title>
+<rect x="760" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L39</text>
+</g>
+<g><title>T12, D[64:80], SMem slot S0; loader L32; sk byte offset 1536</title>
+<rect x="940" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L32</text>
+</g>
+<g><title>T12, D[80:96], SMem slot S1; loader L33; sk byte offset 1552</title>
+<rect x="1120" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L33</text>
+</g>
+<g><title>T12, D[96:112], SMem slot S2; loader L34; sk byte offset 1568</title>
+<rect x="1300" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L34</text>
+</g>
+<g><title>T12, D[112:128], SMem slot S3; loader L35; sk byte offset 1584</title>
+<rect x="1480" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1492" font-size="26" text-anchor="middle" font-weight="normal">L35</text>
+</g>
+<text x="198" y="1574" font-size="24" text-anchor="end" font-weight="normal">T13</text>
+<g><title>T13, D[0:16], SMem slot S5; loader L45; sk byte offset 1744</title>
+<rect x="220" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L45</text>
+</g>
+<g><title>T13, D[16:32], SMem slot S4; loader L44; sk byte offset 1728</title>
+<rect x="400" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L44</text>
+</g>
+<g><title>T13, D[32:48], SMem slot S7; loader L47; sk byte offset 1776</title>
+<rect x="580" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L47</text>
+</g>
+<g><title>T13, D[48:64], SMem slot S6; loader L46; sk byte offset 1760</title>
+<rect x="760" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L46</text>
+</g>
+<g><title>T13, D[64:80], SMem slot S1; loader L41; sk byte offset 1680</title>
+<rect x="940" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L41</text>
+</g>
+<g><title>T13, D[80:96], SMem slot S0; loader L40; sk byte offset 1664</title>
+<rect x="1120" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L40</text>
+</g>
+<g><title>T13, D[96:112], SMem slot S3; loader L43; sk byte offset 1712</title>
+<rect x="1300" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L43</text>
+</g>
+<g><title>T13, D[112:128], SMem slot S2; loader L42; sk byte offset 1696</title>
+<rect x="1480" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1576" font-size="26" text-anchor="middle" font-weight="normal">L42</text>
+</g>
+<text x="198" y="1658" font-size="24" text-anchor="end" font-weight="normal">T14</text>
+<g><title>T14, D[0:16], SMem slot S6; loader L54; sk byte offset 1888</title>
+<rect x="220" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L54</text>
+</g>
+<g><title>T14, D[16:32], SMem slot S7; loader L55; sk byte offset 1904</title>
+<rect x="400" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L55</text>
+</g>
+<g><title>T14, D[32:48], SMem slot S4; loader L52; sk byte offset 1856</title>
+<rect x="580" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L52</text>
+</g>
+<g><title>T14, D[48:64], SMem slot S5; loader L53; sk byte offset 1872</title>
+<rect x="760" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L53</text>
+</g>
+<g><title>T14, D[64:80], SMem slot S2; loader L50; sk byte offset 1824</title>
+<rect x="940" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L50</text>
+</g>
+<g><title>T14, D[80:96], SMem slot S3; loader L51; sk byte offset 1840</title>
+<rect x="1120" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L51</text>
+</g>
+<g><title>T14, D[96:112], SMem slot S0; loader L48; sk byte offset 1792</title>
+<rect x="1300" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L48</text>
+</g>
+<g><title>T14, D[112:128], SMem slot S1; loader L49; sk byte offset 1808</title>
+<rect x="1480" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1660" font-size="26" text-anchor="middle" font-weight="normal">L49</text>
+</g>
+<text x="198" y="1742" font-size="24" text-anchor="end" font-weight="normal">T15</text>
+<g><title>T15, D[0:16], SMem slot S7; loader L63; sk byte offset 2032</title>
+<rect x="220" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L63</text>
+</g>
+<g><title>T15, D[16:32], SMem slot S6; loader L62; sk byte offset 2016</title>
+<rect x="400" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L62</text>
+</g>
+<g><title>T15, D[32:48], SMem slot S5; loader L61; sk byte offset 2000</title>
+<rect x="580" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L61</text>
+</g>
+<g><title>T15, D[48:64], SMem slot S4; loader L60; sk byte offset 1984</title>
+<rect x="760" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L60</text>
+</g>
+<g><title>T15, D[64:80], SMem slot S3; loader L59; sk byte offset 1968</title>
+<rect x="940" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L59</text>
+</g>
+<g><title>T15, D[80:96], SMem slot S2; loader L58; sk byte offset 1952</title>
+<rect x="1120" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L58</text>
+</g>
+<g><title>T15, D[96:112], SMem slot S1; loader L57; sk byte offset 1936</title>
+<rect x="1300" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L57</text>
+</g>
+<g><title>T15, D[112:128], SMem slot S0; loader L56; sk byte offset 1920</title>
+<rect x="1480" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="1744" font-size="26" text-anchor="middle" font-weight="normal">L56</text>
+</g>
+<rect x="220" y="435" width="1440" height="1344" fill="none" stroke="#526174" stroke-width="2" rx="0"/>
+<path d="M220 1107 L1660 1107" stroke="#526174" stroke-width="3" fill="none"/>
+<text x="1690" y="444" font-size="21" text-anchor="start" font-weight="normal">0 B</text>
+<text x="1690" y="1116" font-size="21" text-anchor="start" font-weight="normal">1024 B</text>
+<text x="1690" y="1788" font-size="21" text-anchor="start" font-weight="normal">2048 B</text>
+<text x="2790.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S0</text>
+<text x="2970.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S1</text>
+<text x="3150.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S2</text>
+<text x="3330.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S3</text>
+<text x="3510.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S4</text>
+<text x="3690.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S5</text>
+<text x="3870.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S6</text>
+<text x="4050.0" y="413" font-size="23" text-anchor="middle" font-weight="normal">S7</text>
+<text x="2678" y="482" font-size="24" text-anchor="end" font-weight="normal">T0</text>
+<g><title>T0, D[0:16], SMem slot S0; loader L0; sk byte offset 0</title>
+<rect x="2700" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="2790.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L0</text>
+<rect x="2702" y="437" width="176" height="80" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>T0, D[16:32], SMem slot S1; loader L1; sk byte offset 16</title>
+<rect x="2880" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="2970.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L1</text>
+</g>
+<g><title>T0, D[32:48], SMem slot S2; loader L2; sk byte offset 32</title>
+<rect x="3060" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3150.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L2</text>
+</g>
+<g><title>T0, D[48:64], SMem slot S3; loader L3; sk byte offset 48</title>
+<rect x="3240" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3330.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L3</text>
+</g>
+<g><title>T0, D[64:80], SMem slot S4; loader L4; sk byte offset 64</title>
+<rect x="3420" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3510.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L4</text>
+</g>
+<g><title>T0, D[80:96], SMem slot S5; loader L5; sk byte offset 80</title>
+<rect x="3600" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3690.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L5</text>
+</g>
+<g><title>T0, D[96:112], SMem slot S6; loader L6; sk byte offset 96</title>
+<rect x="3780" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3870.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L6</text>
+</g>
+<g><title>T0, D[112:128], SMem slot S7; loader L7; sk byte offset 112</title>
+<rect x="3960" y="435" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="469" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="4050.0" y="500" font-size="22" text-anchor="middle" font-weight="normal">L7</text>
+</g>
+<text x="2678" y="566" font-size="24" text-anchor="end" font-weight="normal">T1</text>
+<g><title>T1, D[16:32], SMem slot S0; loader L8; sk byte offset 128</title>
+<rect x="2700" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="2790.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L8</text>
+</g>
+<g><title>T1, D[0:16], SMem slot S1; loader L9; sk byte offset 144</title>
+<rect x="2880" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="2970.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L9</text>
+<rect x="2883" y="522" width="174" height="78" fill="none" stroke="#096de0" stroke-width="4" rx="0"/>
+</g>
+<g><title>T1, D[48:64], SMem slot S2; loader L10; sk byte offset 160</title>
+<rect x="3060" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3150.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L10</text>
+</g>
+<g><title>T1, D[32:48], SMem slot S3; loader L11; sk byte offset 176</title>
+<rect x="3240" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3330.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L11</text>
+</g>
+<g><title>T1, D[80:96], SMem slot S4; loader L12; sk byte offset 192</title>
+<rect x="3420" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3510.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L12</text>
+</g>
+<g><title>T1, D[64:80], SMem slot S5; loader L13; sk byte offset 208</title>
+<rect x="3600" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3690.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L13</text>
+</g>
+<g><title>T1, D[112:128], SMem slot S6; loader L14; sk byte offset 224</title>
+<rect x="3780" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3870.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L14</text>
+</g>
+<g><title>T1, D[96:112], SMem slot S7; loader L15; sk byte offset 240</title>
+<rect x="3960" y="519" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="553" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="4050.0" y="584" font-size="22" text-anchor="middle" font-weight="normal">L15</text>
+</g>
+<text x="2678" y="650" font-size="24" text-anchor="end" font-weight="normal">T2</text>
+<g><title>T2, D[32:48], SMem slot S0; loader L16; sk byte offset 256</title>
+<rect x="2700" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="2790.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L16</text>
+</g>
+<g><title>T2, D[48:64], SMem slot S1; loader L17; sk byte offset 272</title>
+<rect x="2880" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="2970.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L17</text>
+</g>
+<g><title>T2, D[0:16], SMem slot S2; loader L18; sk byte offset 288</title>
+<rect x="3060" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3150.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L18</text>
+</g>
+<g><title>T2, D[16:32], SMem slot S3; loader L19; sk byte offset 304</title>
+<rect x="3240" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3330.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L19</text>
+</g>
+<g><title>T2, D[96:112], SMem slot S4; loader L20; sk byte offset 320</title>
+<rect x="3420" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3510.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L20</text>
+</g>
+<g><title>T2, D[112:128], SMem slot S5; loader L21; sk byte offset 336</title>
+<rect x="3600" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3690.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L21</text>
+</g>
+<g><title>T2, D[64:80], SMem slot S6; loader L22; sk byte offset 352</title>
+<rect x="3780" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3870.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L22</text>
+</g>
+<g><title>T2, D[80:96], SMem slot S7; loader L23; sk byte offset 368</title>
+<rect x="3960" y="603" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="637" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="4050.0" y="668" font-size="22" text-anchor="middle" font-weight="normal">L23</text>
+</g>
+<text x="2678" y="734" font-size="24" text-anchor="end" font-weight="normal">T3</text>
+<g><title>T3, D[48:64], SMem slot S0; loader L24; sk byte offset 384</title>
+<rect x="2700" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="2790.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L24</text>
+</g>
+<g><title>T3, D[32:48], SMem slot S1; loader L25; sk byte offset 400</title>
+<rect x="2880" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="2970.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L25</text>
+</g>
+<g><title>T3, D[16:32], SMem slot S2; loader L26; sk byte offset 416</title>
+<rect x="3060" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3150.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L26</text>
+</g>
+<g><title>T3, D[0:16], SMem slot S3; loader L27; sk byte offset 432</title>
+<rect x="3240" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3330.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L27</text>
+</g>
+<g><title>T3, D[112:128], SMem slot S4; loader L28; sk byte offset 448</title>
+<rect x="3420" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3510.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L28</text>
+</g>
+<g><title>T3, D[96:112], SMem slot S5; loader L29; sk byte offset 464</title>
+<rect x="3600" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3690.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L29</text>
+</g>
+<g><title>T3, D[80:96], SMem slot S6; loader L30; sk byte offset 480</title>
+<rect x="3780" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3870.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L30</text>
+</g>
+<g><title>T3, D[64:80], SMem slot S7; loader L31; sk byte offset 496</title>
+<rect x="3960" y="687" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="721" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="4050.0" y="752" font-size="22" text-anchor="middle" font-weight="normal">L31</text>
+</g>
+<text x="2678" y="818" font-size="24" text-anchor="end" font-weight="normal">T4</text>
+<g><title>T4, D[64:80], SMem slot S0; loader L32; sk byte offset 512</title>
+<rect x="2700" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="2790.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L32</text>
+</g>
+<g><title>T4, D[80:96], SMem slot S1; loader L33; sk byte offset 528</title>
+<rect x="2880" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="2970.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L33</text>
+</g>
+<g><title>T4, D[96:112], SMem slot S2; loader L34; sk byte offset 544</title>
+<rect x="3060" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3150.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L34</text>
+</g>
+<g><title>T4, D[112:128], SMem slot S3; loader L35; sk byte offset 560</title>
+<rect x="3240" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3330.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L35</text>
+</g>
+<g><title>T4, D[0:16], SMem slot S4; loader L36; sk byte offset 576</title>
+<rect x="3420" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3510.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L36</text>
+</g>
+<g><title>T4, D[16:32], SMem slot S5; loader L37; sk byte offset 592</title>
+<rect x="3600" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3690.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L37</text>
+</g>
+<g><title>T4, D[32:48], SMem slot S6; loader L38; sk byte offset 608</title>
+<rect x="3780" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3870.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L38</text>
+</g>
+<g><title>T4, D[48:64], SMem slot S7; loader L39; sk byte offset 624</title>
+<rect x="3960" y="771" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="805" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="4050.0" y="836" font-size="22" text-anchor="middle" font-weight="normal">L39</text>
+</g>
+<text x="2678" y="902" font-size="24" text-anchor="end" font-weight="normal">T5</text>
+<g><title>T5, D[80:96], SMem slot S0; loader L40; sk byte offset 640</title>
+<rect x="2700" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="2790.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L40</text>
+</g>
+<g><title>T5, D[64:80], SMem slot S1; loader L41; sk byte offset 656</title>
+<rect x="2880" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="2970.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L41</text>
+</g>
+<g><title>T5, D[112:128], SMem slot S2; loader L42; sk byte offset 672</title>
+<rect x="3060" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3150.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L42</text>
+</g>
+<g><title>T5, D[96:112], SMem slot S3; loader L43; sk byte offset 688</title>
+<rect x="3240" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3330.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L43</text>
+</g>
+<g><title>T5, D[16:32], SMem slot S4; loader L44; sk byte offset 704</title>
+<rect x="3420" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3510.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L44</text>
+</g>
+<g><title>T5, D[0:16], SMem slot S5; loader L45; sk byte offset 720</title>
+<rect x="3600" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3690.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L45</text>
+</g>
+<g><title>T5, D[48:64], SMem slot S6; loader L46; sk byte offset 736</title>
+<rect x="3780" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3870.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L46</text>
+</g>
+<g><title>T5, D[32:48], SMem slot S7; loader L47; sk byte offset 752</title>
+<rect x="3960" y="855" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="889" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="4050.0" y="920" font-size="22" text-anchor="middle" font-weight="normal">L47</text>
+</g>
+<text x="2678" y="986" font-size="24" text-anchor="end" font-weight="normal">T6</text>
+<g><title>T6, D[96:112], SMem slot S0; loader L48; sk byte offset 768</title>
+<rect x="2700" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="2790.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L48</text>
+</g>
+<g><title>T6, D[112:128], SMem slot S1; loader L49; sk byte offset 784</title>
+<rect x="2880" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="2970.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L49</text>
+</g>
+<g><title>T6, D[64:80], SMem slot S2; loader L50; sk byte offset 800</title>
+<rect x="3060" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3150.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L50</text>
+</g>
+<g><title>T6, D[80:96], SMem slot S3; loader L51; sk byte offset 816</title>
+<rect x="3240" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3330.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L51</text>
+</g>
+<g><title>T6, D[32:48], SMem slot S4; loader L52; sk byte offset 832</title>
+<rect x="3420" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3510.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L52</text>
+</g>
+<g><title>T6, D[48:64], SMem slot S5; loader L53; sk byte offset 848</title>
+<rect x="3600" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3690.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L53</text>
+</g>
+<g><title>T6, D[0:16], SMem slot S6; loader L54; sk byte offset 864</title>
+<rect x="3780" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3870.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L54</text>
+</g>
+<g><title>T6, D[16:32], SMem slot S7; loader L55; sk byte offset 880</title>
+<rect x="3960" y="939" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="973" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="4050.0" y="1004" font-size="22" text-anchor="middle" font-weight="normal">L55</text>
+</g>
+<text x="2678" y="1070" font-size="24" text-anchor="end" font-weight="normal">T7</text>
+<g><title>T7, D[112:128], SMem slot S0; loader L56; sk byte offset 896</title>
+<rect x="2700" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="2790.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L56</text>
+</g>
+<g><title>T7, D[96:112], SMem slot S1; loader L57; sk byte offset 912</title>
+<rect x="2880" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="2970.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L57</text>
+</g>
+<g><title>T7, D[80:96], SMem slot S2; loader L58; sk byte offset 928</title>
+<rect x="3060" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3150.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L58</text>
+</g>
+<g><title>T7, D[64:80], SMem slot S3; loader L59; sk byte offset 944</title>
+<rect x="3240" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3330.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L59</text>
+</g>
+<g><title>T7, D[48:64], SMem slot S4; loader L60; sk byte offset 960</title>
+<rect x="3420" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3510.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L60</text>
+</g>
+<g><title>T7, D[32:48], SMem slot S5; loader L61; sk byte offset 976</title>
+<rect x="3600" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3690.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L61</text>
+</g>
+<g><title>T7, D[16:32], SMem slot S6; loader L62; sk byte offset 992</title>
+<rect x="3780" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3870.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L62</text>
+</g>
+<g><title>T7, D[0:16], SMem slot S7; loader L63; sk byte offset 1008</title>
+<rect x="3960" y="1023" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1057" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="4050.0" y="1088" font-size="22" text-anchor="middle" font-weight="normal">L63</text>
+</g>
+<text x="2678" y="1154" font-size="24" text-anchor="end" font-weight="normal">T8</text>
+<g><title>T8, D[0:16], SMem slot S0; loader L0; sk byte offset 1024</title>
+<rect x="2700" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="2790.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L0</text>
+<rect x="2702" y="1109" width="176" height="80" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>T8, D[16:32], SMem slot S1; loader L1; sk byte offset 1040</title>
+<rect x="2880" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="2970.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L1</text>
+</g>
+<g><title>T8, D[32:48], SMem slot S2; loader L2; sk byte offset 1056</title>
+<rect x="3060" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3150.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L2</text>
+</g>
+<g><title>T8, D[48:64], SMem slot S3; loader L3; sk byte offset 1072</title>
+<rect x="3240" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3330.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L3</text>
+</g>
+<g><title>T8, D[64:80], SMem slot S4; loader L4; sk byte offset 1088</title>
+<rect x="3420" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3510.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L4</text>
+</g>
+<g><title>T8, D[80:96], SMem slot S5; loader L5; sk byte offset 1104</title>
+<rect x="3600" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3690.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L5</text>
+</g>
+<g><title>T8, D[96:112], SMem slot S6; loader L6; sk byte offset 1120</title>
+<rect x="3780" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3870.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L6</text>
+</g>
+<g><title>T8, D[112:128], SMem slot S7; loader L7; sk byte offset 1136</title>
+<rect x="3960" y="1107" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1141" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="4050.0" y="1172" font-size="22" text-anchor="middle" font-weight="normal">L7</text>
+</g>
+<text x="2678" y="1238" font-size="24" text-anchor="end" font-weight="normal">T9</text>
+<g><title>T9, D[16:32], SMem slot S0; loader L8; sk byte offset 1152</title>
+<rect x="2700" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="2790.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L8</text>
+</g>
+<g><title>T9, D[0:16], SMem slot S1; loader L9; sk byte offset 1168</title>
+<rect x="2880" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="2970.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L9</text>
+</g>
+<g><title>T9, D[48:64], SMem slot S2; loader L10; sk byte offset 1184</title>
+<rect x="3060" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3150.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L10</text>
+</g>
+<g><title>T9, D[32:48], SMem slot S3; loader L11; sk byte offset 1200</title>
+<rect x="3240" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3330.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L11</text>
+</g>
+<g><title>T9, D[80:96], SMem slot S4; loader L12; sk byte offset 1216</title>
+<rect x="3420" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3510.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L12</text>
+</g>
+<g><title>T9, D[64:80], SMem slot S5; loader L13; sk byte offset 1232</title>
+<rect x="3600" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3690.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L13</text>
+</g>
+<g><title>T9, D[112:128], SMem slot S6; loader L14; sk byte offset 1248</title>
+<rect x="3780" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3870.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L14</text>
+</g>
+<g><title>T9, D[96:112], SMem slot S7; loader L15; sk byte offset 1264</title>
+<rect x="3960" y="1191" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1225" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="4050.0" y="1256" font-size="22" text-anchor="middle" font-weight="normal">L15</text>
+</g>
+<text x="2678" y="1322" font-size="24" text-anchor="end" font-weight="normal">T10</text>
+<g><title>T10, D[32:48], SMem slot S0; loader L16; sk byte offset 1280</title>
+<rect x="2700" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="2790.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L16</text>
+</g>
+<g><title>T10, D[48:64], SMem slot S1; loader L17; sk byte offset 1296</title>
+<rect x="2880" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="2970.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L17</text>
+</g>
+<g><title>T10, D[0:16], SMem slot S2; loader L18; sk byte offset 1312</title>
+<rect x="3060" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3150.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L18</text>
+</g>
+<g><title>T10, D[16:32], SMem slot S3; loader L19; sk byte offset 1328</title>
+<rect x="3240" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3330.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L19</text>
+</g>
+<g><title>T10, D[96:112], SMem slot S4; loader L20; sk byte offset 1344</title>
+<rect x="3420" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3510.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L20</text>
+</g>
+<g><title>T10, D[112:128], SMem slot S5; loader L21; sk byte offset 1360</title>
+<rect x="3600" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3690.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L21</text>
+</g>
+<g><title>T10, D[64:80], SMem slot S6; loader L22; sk byte offset 1376</title>
+<rect x="3780" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3870.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L22</text>
+</g>
+<g><title>T10, D[80:96], SMem slot S7; loader L23; sk byte offset 1392</title>
+<rect x="3960" y="1275" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1309" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="4050.0" y="1340" font-size="22" text-anchor="middle" font-weight="normal">L23</text>
+</g>
+<text x="2678" y="1406" font-size="24" text-anchor="end" font-weight="normal">T11</text>
+<g><title>T11, D[48:64], SMem slot S0; loader L24; sk byte offset 1408</title>
+<rect x="2700" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="2790.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L24</text>
+</g>
+<g><title>T11, D[32:48], SMem slot S1; loader L25; sk byte offset 1424</title>
+<rect x="2880" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="2970.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L25</text>
+</g>
+<g><title>T11, D[16:32], SMem slot S2; loader L26; sk byte offset 1440</title>
+<rect x="3060" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3150.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L26</text>
+</g>
+<g><title>T11, D[0:16], SMem slot S3; loader L27; sk byte offset 1456</title>
+<rect x="3240" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3330.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L27</text>
+</g>
+<g><title>T11, D[112:128], SMem slot S4; loader L28; sk byte offset 1472</title>
+<rect x="3420" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3510.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L28</text>
+</g>
+<g><title>T11, D[96:112], SMem slot S5; loader L29; sk byte offset 1488</title>
+<rect x="3600" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3690.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L29</text>
+</g>
+<g><title>T11, D[80:96], SMem slot S6; loader L30; sk byte offset 1504</title>
+<rect x="3780" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3870.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L30</text>
+</g>
+<g><title>T11, D[64:80], SMem slot S7; loader L31; sk byte offset 1520</title>
+<rect x="3960" y="1359" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1393" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="4050.0" y="1424" font-size="22" text-anchor="middle" font-weight="normal">L31</text>
+</g>
+<text x="2678" y="1490" font-size="24" text-anchor="end" font-weight="normal">T12</text>
+<g><title>T12, D[64:80], SMem slot S0; loader L32; sk byte offset 1536</title>
+<rect x="2700" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="2790.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L32</text>
+</g>
+<g><title>T12, D[80:96], SMem slot S1; loader L33; sk byte offset 1552</title>
+<rect x="2880" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="2970.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L33</text>
+</g>
+<g><title>T12, D[96:112], SMem slot S2; loader L34; sk byte offset 1568</title>
+<rect x="3060" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3150.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L34</text>
+</g>
+<g><title>T12, D[112:128], SMem slot S3; loader L35; sk byte offset 1584</title>
+<rect x="3240" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3330.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L35</text>
+</g>
+<g><title>T12, D[0:16], SMem slot S4; loader L36; sk byte offset 1600</title>
+<rect x="3420" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3510.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L36</text>
+</g>
+<g><title>T12, D[16:32], SMem slot S5; loader L37; sk byte offset 1616</title>
+<rect x="3600" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3690.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L37</text>
+</g>
+<g><title>T12, D[32:48], SMem slot S6; loader L38; sk byte offset 1632</title>
+<rect x="3780" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3870.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L38</text>
+</g>
+<g><title>T12, D[48:64], SMem slot S7; loader L39; sk byte offset 1648</title>
+<rect x="3960" y="1443" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1477" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="4050.0" y="1508" font-size="22" text-anchor="middle" font-weight="normal">L39</text>
+</g>
+<text x="2678" y="1574" font-size="24" text-anchor="end" font-weight="normal">T13</text>
+<g><title>T13, D[80:96], SMem slot S0; loader L40; sk byte offset 1664</title>
+<rect x="2700" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="2790.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L40</text>
+</g>
+<g><title>T13, D[64:80], SMem slot S1; loader L41; sk byte offset 1680</title>
+<rect x="2880" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="2970.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L41</text>
+</g>
+<g><title>T13, D[112:128], SMem slot S2; loader L42; sk byte offset 1696</title>
+<rect x="3060" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="3150.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L42</text>
+</g>
+<g><title>T13, D[96:112], SMem slot S3; loader L43; sk byte offset 1712</title>
+<rect x="3240" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="3330.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L43</text>
+</g>
+<g><title>T13, D[16:32], SMem slot S4; loader L44; sk byte offset 1728</title>
+<rect x="3420" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3510.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L44</text>
+</g>
+<g><title>T13, D[0:16], SMem slot S5; loader L45; sk byte offset 1744</title>
+<rect x="3600" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3690.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L45</text>
+</g>
+<g><title>T13, D[48:64], SMem slot S6; loader L46; sk byte offset 1760</title>
+<rect x="3780" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3870.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L46</text>
+</g>
+<g><title>T13, D[32:48], SMem slot S7; loader L47; sk byte offset 1776</title>
+<rect x="3960" y="1527" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1561" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="4050.0" y="1592" font-size="22" text-anchor="middle" font-weight="normal">L47</text>
+</g>
+<text x="2678" y="1658" font-size="24" text-anchor="end" font-weight="normal">T14</text>
+<g><title>T14, D[96:112], SMem slot S0; loader L48; sk byte offset 1792</title>
+<rect x="2700" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="2790.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L48</text>
+</g>
+<g><title>T14, D[112:128], SMem slot S1; loader L49; sk byte offset 1808</title>
+<rect x="2880" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="2970.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L49</text>
+</g>
+<g><title>T14, D[64:80], SMem slot S2; loader L50; sk byte offset 1824</title>
+<rect x="3060" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3150.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L50</text>
+</g>
+<g><title>T14, D[80:96], SMem slot S3; loader L51; sk byte offset 1840</title>
+<rect x="3240" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3330.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L51</text>
+</g>
+<g><title>T14, D[32:48], SMem slot S4; loader L52; sk byte offset 1856</title>
+<rect x="3420" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3510.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L52</text>
+</g>
+<g><title>T14, D[48:64], SMem slot S5; loader L53; sk byte offset 1872</title>
+<rect x="3600" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3690.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L53</text>
+</g>
+<g><title>T14, D[0:16], SMem slot S6; loader L54; sk byte offset 1888</title>
+<rect x="3780" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="3870.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L54</text>
+</g>
+<g><title>T14, D[16:32], SMem slot S7; loader L55; sk byte offset 1904</title>
+<rect x="3960" y="1611" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1645" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="4050.0" y="1676" font-size="22" text-anchor="middle" font-weight="normal">L55</text>
+</g>
+<text x="2678" y="1742" font-size="24" text-anchor="end" font-weight="normal">T15</text>
+<g><title>T15, D[112:128], SMem slot S0; loader L56; sk byte offset 1920</title>
+<rect x="2700" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2790.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="2790.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L56</text>
+</g>
+<g><title>T15, D[96:112], SMem slot S1; loader L57; sk byte offset 1936</title>
+<rect x="2880" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="2970.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="2970.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L57</text>
+</g>
+<g><title>T15, D[80:96], SMem slot S2; loader L58; sk byte offset 1952</title>
+<rect x="3060" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3150.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="3150.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L58</text>
+</g>
+<g><title>T15, D[64:80], SMem slot S3; loader L59; sk byte offset 1968</title>
+<rect x="3240" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3330.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="3330.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L59</text>
+</g>
+<g><title>T15, D[48:64], SMem slot S4; loader L60; sk byte offset 1984</title>
+<rect x="3420" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3510.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="3510.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L60</text>
+</g>
+<g><title>T15, D[32:48], SMem slot S5; loader L61; sk byte offset 2000</title>
+<rect x="3600" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3690.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="3690.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L61</text>
+</g>
+<g><title>T15, D[16:32], SMem slot S6; loader L62; sk byte offset 2016</title>
+<rect x="3780" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3870.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="3870.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L62</text>
+</g>
+<g><title>T15, D[0:16], SMem slot S7; loader L63; sk byte offset 2032</title>
+<rect x="3960" y="1695" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="4050.0" y="1729" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="4050.0" y="1760" font-size="22" text-anchor="middle" font-weight="normal">L63</text>
+</g>
+<rect x="2700" y="435" width="1440" height="1344" fill="none" stroke="#526174" stroke-width="2" rx="0"/>
+<path d="M2700 1107 L4140 1107" stroke="#526174" stroke-width="3" fill="none"/>
+<text x="4170" y="444" font-size="21" text-anchor="start" font-weight="normal">0 B</text>
+<text x="4170" y="1116" font-size="21" text-anchor="start" font-weight="normal">1024 B</text>
+<text x="4170" y="1788" font-size="21" text-anchor="start" font-weight="normal">2048 B</text>
+<text x="220" y="1850" font-size="27" text-anchor="start" font-weight="normal">src = page + (16i + 8it + L/8) × 128 + ((L%8) ^ (L/8)) × 16</text>
+<text x="2700" y="1850" font-size="27" text-anchor="start" font-weight="normal">dst = sk + 1024it + 16L</text>
+<text x="220" y="1910" font-size="25" text-anchor="start" font-weight="normal">it ∈ {0,1}</text>
+<text x="2700" y="1910" font-size="27" text-anchor="start" font-weight="normal">Dblock = S ^ (T &amp; 7)</text>
+<rect x="40" y="2010" width="4420" height="1810" fill="white" stroke="#d5deea" stroke-width="2" rx="16"/>
+<rect x="40" y="2010" width="4420" height="78" fill="#e6edf7" stroke="none" stroke-width="0" rx="16"/>
+<text x="80" y="2062" font-size="34" text-anchor="start" font-weight="bold">02   SMem sk → Reg rk</text>
+<path d="M1880 2925 H2450" stroke="#526174" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
+<text x="220" y="2153" font-size="32" text-anchor="start" font-weight="bold">SMem · sk[2048]</text>
+<text x="220" y="2202" font-size="25" text-anchor="start" font-weight="normal">16 × 8 slots · L = reader lane</text>
+<text x="310.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S0</text>
+<text x="490.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S1</text>
+<text x="670.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S2</text>
+<text x="850.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S3</text>
+<text x="1030.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S4</text>
+<text x="1210.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S5</text>
+<text x="1390.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S6</text>
+<text x="1570.0" y="2263" font-size="23" text-anchor="middle" font-weight="normal">S7</text>
+<text x="198" y="2332" font-size="24" text-anchor="end" font-weight="normal">T0</text>
+<g><title>T0, D[0:16], SMem slot S0; reader L0; sk byte offset 0</title>
+<rect x="220" y="2285" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="310.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L0</text>
+<rect x="222" y="2287" width="176" height="80" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>T0, D[16:32], SMem slot S1; reader L16; sk byte offset 16</title>
+<rect x="400" y="2285" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="490.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L16</text>
+</g>
+<g><title>T0, D[32:48], SMem slot S2; reader L32; sk byte offset 32</title>
+<rect x="580" y="2285" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="670.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L32</text>
+</g>
+<g><title>T0, D[48:64], SMem slot S3; reader L48; sk byte offset 48</title>
+<rect x="760" y="2285" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="850.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L48</text>
+</g>
+<g><title>T0, D[64:80], SMem slot S4; reader L0; sk byte offset 64</title>
+<rect x="940" y="2285" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1030.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L0</text>
+<rect x="942" y="2287" width="176" height="80" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>T0, D[80:96], SMem slot S5; reader L16; sk byte offset 80</title>
+<rect x="1120" y="2285" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1210.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L16</text>
+</g>
+<g><title>T0, D[96:112], SMem slot S6; reader L32; sk byte offset 96</title>
+<rect x="1300" y="2285" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1390.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L32</text>
+</g>
+<g><title>T0, D[112:128], SMem slot S7; reader L48; sk byte offset 112</title>
+<rect x="1480" y="2285" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2319" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1570.0" y="2350" font-size="22" text-anchor="middle" font-weight="normal">L48</text>
+</g>
+<text x="198" y="2416" font-size="24" text-anchor="end" font-weight="normal">T1</text>
+<g><title>T1, D[16:32], SMem slot S0; reader L17; sk byte offset 128</title>
+<rect x="220" y="2369" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="310.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L17</text>
+</g>
+<g><title>T1, D[0:16], SMem slot S1; reader L1; sk byte offset 144</title>
+<rect x="400" y="2369" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="490.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L1</text>
+<rect x="403" y="2372" width="174" height="78" fill="none" stroke="#096de0" stroke-width="4" rx="0"/>
+</g>
+<g><title>T1, D[48:64], SMem slot S2; reader L49; sk byte offset 160</title>
+<rect x="580" y="2369" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="670.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L49</text>
+</g>
+<g><title>T1, D[32:48], SMem slot S3; reader L33; sk byte offset 176</title>
+<rect x="760" y="2369" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="850.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L33</text>
+</g>
+<g><title>T1, D[80:96], SMem slot S4; reader L17; sk byte offset 192</title>
+<rect x="940" y="2369" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1030.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L17</text>
+</g>
+<g><title>T1, D[64:80], SMem slot S5; reader L1; sk byte offset 208</title>
+<rect x="1120" y="2369" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1210.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L1</text>
+</g>
+<g><title>T1, D[112:128], SMem slot S6; reader L49; sk byte offset 224</title>
+<rect x="1300" y="2369" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1390.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L49</text>
+</g>
+<g><title>T1, D[96:112], SMem slot S7; reader L33; sk byte offset 240</title>
+<rect x="1480" y="2369" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2403" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1570.0" y="2434" font-size="22" text-anchor="middle" font-weight="normal">L33</text>
+</g>
+<text x="198" y="2500" font-size="24" text-anchor="end" font-weight="normal">T2</text>
+<g><title>T2, D[32:48], SMem slot S0; reader L34; sk byte offset 256</title>
+<rect x="220" y="2453" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="310.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L34</text>
+</g>
+<g><title>T2, D[48:64], SMem slot S1; reader L50; sk byte offset 272</title>
+<rect x="400" y="2453" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="490.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L50</text>
+</g>
+<g><title>T2, D[0:16], SMem slot S2; reader L2; sk byte offset 288</title>
+<rect x="580" y="2453" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="670.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L2</text>
+</g>
+<g><title>T2, D[16:32], SMem slot S3; reader L18; sk byte offset 304</title>
+<rect x="760" y="2453" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="850.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L18</text>
+</g>
+<g><title>T2, D[96:112], SMem slot S4; reader L34; sk byte offset 320</title>
+<rect x="940" y="2453" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1030.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L34</text>
+</g>
+<g><title>T2, D[112:128], SMem slot S5; reader L50; sk byte offset 336</title>
+<rect x="1120" y="2453" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1210.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L50</text>
+</g>
+<g><title>T2, D[64:80], SMem slot S6; reader L2; sk byte offset 352</title>
+<rect x="1300" y="2453" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1390.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L2</text>
+</g>
+<g><title>T2, D[80:96], SMem slot S7; reader L18; sk byte offset 368</title>
+<rect x="1480" y="2453" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2487" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1570.0" y="2518" font-size="22" text-anchor="middle" font-weight="normal">L18</text>
+</g>
+<text x="198" y="2584" font-size="24" text-anchor="end" font-weight="normal">T3</text>
+<g><title>T3, D[48:64], SMem slot S0; reader L51; sk byte offset 384</title>
+<rect x="220" y="2537" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="310.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L51</text>
+</g>
+<g><title>T3, D[32:48], SMem slot S1; reader L35; sk byte offset 400</title>
+<rect x="400" y="2537" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="490.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L35</text>
+</g>
+<g><title>T3, D[16:32], SMem slot S2; reader L19; sk byte offset 416</title>
+<rect x="580" y="2537" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="670.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L19</text>
+</g>
+<g><title>T3, D[0:16], SMem slot S3; reader L3; sk byte offset 432</title>
+<rect x="760" y="2537" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="850.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L3</text>
+</g>
+<g><title>T3, D[112:128], SMem slot S4; reader L51; sk byte offset 448</title>
+<rect x="940" y="2537" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1030.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L51</text>
+</g>
+<g><title>T3, D[96:112], SMem slot S5; reader L35; sk byte offset 464</title>
+<rect x="1120" y="2537" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1210.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L35</text>
+</g>
+<g><title>T3, D[80:96], SMem slot S6; reader L19; sk byte offset 480</title>
+<rect x="1300" y="2537" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1390.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L19</text>
+</g>
+<g><title>T3, D[64:80], SMem slot S7; reader L3; sk byte offset 496</title>
+<rect x="1480" y="2537" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2571" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1570.0" y="2602" font-size="22" text-anchor="middle" font-weight="normal">L3</text>
+</g>
+<text x="198" y="2668" font-size="24" text-anchor="end" font-weight="normal">T4</text>
+<g><title>T4, D[64:80], SMem slot S0; reader L4; sk byte offset 512</title>
+<rect x="220" y="2621" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="310.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L4</text>
+</g>
+<g><title>T4, D[80:96], SMem slot S1; reader L20; sk byte offset 528</title>
+<rect x="400" y="2621" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="490.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L20</text>
+</g>
+<g><title>T4, D[96:112], SMem slot S2; reader L36; sk byte offset 544</title>
+<rect x="580" y="2621" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="670.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L36</text>
+</g>
+<g><title>T4, D[112:128], SMem slot S3; reader L52; sk byte offset 560</title>
+<rect x="760" y="2621" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="850.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L52</text>
+</g>
+<g><title>T4, D[0:16], SMem slot S4; reader L4; sk byte offset 576</title>
+<rect x="940" y="2621" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1030.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L4</text>
+</g>
+<g><title>T4, D[16:32], SMem slot S5; reader L20; sk byte offset 592</title>
+<rect x="1120" y="2621" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1210.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L20</text>
+</g>
+<g><title>T4, D[32:48], SMem slot S6; reader L36; sk byte offset 608</title>
+<rect x="1300" y="2621" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1390.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L36</text>
+</g>
+<g><title>T4, D[48:64], SMem slot S7; reader L52; sk byte offset 624</title>
+<rect x="1480" y="2621" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2655" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1570.0" y="2686" font-size="22" text-anchor="middle" font-weight="normal">L52</text>
+</g>
+<text x="198" y="2752" font-size="24" text-anchor="end" font-weight="normal">T5</text>
+<g><title>T5, D[80:96], SMem slot S0; reader L21; sk byte offset 640</title>
+<rect x="220" y="2705" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="310.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L21</text>
+</g>
+<g><title>T5, D[64:80], SMem slot S1; reader L5; sk byte offset 656</title>
+<rect x="400" y="2705" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="490.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L5</text>
+</g>
+<g><title>T5, D[112:128], SMem slot S2; reader L53; sk byte offset 672</title>
+<rect x="580" y="2705" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="670.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L53</text>
+</g>
+<g><title>T5, D[96:112], SMem slot S3; reader L37; sk byte offset 688</title>
+<rect x="760" y="2705" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="850.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L37</text>
+</g>
+<g><title>T5, D[16:32], SMem slot S4; reader L21; sk byte offset 704</title>
+<rect x="940" y="2705" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1030.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L21</text>
+</g>
+<g><title>T5, D[0:16], SMem slot S5; reader L5; sk byte offset 720</title>
+<rect x="1120" y="2705" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1210.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L5</text>
+</g>
+<g><title>T5, D[48:64], SMem slot S6; reader L53; sk byte offset 736</title>
+<rect x="1300" y="2705" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1390.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L53</text>
+</g>
+<g><title>T5, D[32:48], SMem slot S7; reader L37; sk byte offset 752</title>
+<rect x="1480" y="2705" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2739" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1570.0" y="2770" font-size="22" text-anchor="middle" font-weight="normal">L37</text>
+</g>
+<text x="198" y="2836" font-size="24" text-anchor="end" font-weight="normal">T6</text>
+<g><title>T6, D[96:112], SMem slot S0; reader L38; sk byte offset 768</title>
+<rect x="220" y="2789" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="310.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L38</text>
+</g>
+<g><title>T6, D[112:128], SMem slot S1; reader L54; sk byte offset 784</title>
+<rect x="400" y="2789" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="490.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L54</text>
+</g>
+<g><title>T6, D[64:80], SMem slot S2; reader L6; sk byte offset 800</title>
+<rect x="580" y="2789" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="670.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L6</text>
+</g>
+<g><title>T6, D[80:96], SMem slot S3; reader L22; sk byte offset 816</title>
+<rect x="760" y="2789" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="850.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L22</text>
+</g>
+<g><title>T6, D[32:48], SMem slot S4; reader L38; sk byte offset 832</title>
+<rect x="940" y="2789" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1030.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L38</text>
+</g>
+<g><title>T6, D[48:64], SMem slot S5; reader L54; sk byte offset 848</title>
+<rect x="1120" y="2789" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1210.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L54</text>
+</g>
+<g><title>T6, D[0:16], SMem slot S6; reader L6; sk byte offset 864</title>
+<rect x="1300" y="2789" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1390.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L6</text>
+</g>
+<g><title>T6, D[16:32], SMem slot S7; reader L22; sk byte offset 880</title>
+<rect x="1480" y="2789" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2823" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1570.0" y="2854" font-size="22" text-anchor="middle" font-weight="normal">L22</text>
+</g>
+<text x="198" y="2920" font-size="24" text-anchor="end" font-weight="normal">T7</text>
+<g><title>T7, D[112:128], SMem slot S0; reader L55; sk byte offset 896</title>
+<rect x="220" y="2873" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="310.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L55</text>
+</g>
+<g><title>T7, D[96:112], SMem slot S1; reader L39; sk byte offset 912</title>
+<rect x="400" y="2873" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="490.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L39</text>
+</g>
+<g><title>T7, D[80:96], SMem slot S2; reader L23; sk byte offset 928</title>
+<rect x="580" y="2873" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="670.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L23</text>
+</g>
+<g><title>T7, D[64:80], SMem slot S3; reader L7; sk byte offset 944</title>
+<rect x="760" y="2873" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="850.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L7</text>
+</g>
+<g><title>T7, D[48:64], SMem slot S4; reader L55; sk byte offset 960</title>
+<rect x="940" y="2873" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1030.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L55</text>
+</g>
+<g><title>T7, D[32:48], SMem slot S5; reader L39; sk byte offset 976</title>
+<rect x="1120" y="2873" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1210.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L39</text>
+</g>
+<g><title>T7, D[16:32], SMem slot S6; reader L23; sk byte offset 992</title>
+<rect x="1300" y="2873" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1390.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L23</text>
+</g>
+<g><title>T7, D[0:16], SMem slot S7; reader L7; sk byte offset 1008</title>
+<rect x="1480" y="2873" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2907" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1570.0" y="2938" font-size="22" text-anchor="middle" font-weight="normal">L7</text>
+</g>
+<text x="198" y="3004" font-size="24" text-anchor="end" font-weight="normal">T8</text>
+<g><title>T8, D[0:16], SMem slot S0; reader L8; sk byte offset 1024</title>
+<rect x="220" y="2957" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="310.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L8</text>
+</g>
+<g><title>T8, D[16:32], SMem slot S1; reader L24; sk byte offset 1040</title>
+<rect x="400" y="2957" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="490.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L24</text>
+</g>
+<g><title>T8, D[32:48], SMem slot S2; reader L40; sk byte offset 1056</title>
+<rect x="580" y="2957" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="670.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L40</text>
+</g>
+<g><title>T8, D[48:64], SMem slot S3; reader L56; sk byte offset 1072</title>
+<rect x="760" y="2957" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="850.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L56</text>
+</g>
+<g><title>T8, D[64:80], SMem slot S4; reader L8; sk byte offset 1088</title>
+<rect x="940" y="2957" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1030.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L8</text>
+</g>
+<g><title>T8, D[80:96], SMem slot S5; reader L24; sk byte offset 1104</title>
+<rect x="1120" y="2957" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1210.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L24</text>
+</g>
+<g><title>T8, D[96:112], SMem slot S6; reader L40; sk byte offset 1120</title>
+<rect x="1300" y="2957" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1390.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L40</text>
+</g>
+<g><title>T8, D[112:128], SMem slot S7; reader L56; sk byte offset 1136</title>
+<rect x="1480" y="2957" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="2991" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1570.0" y="3022" font-size="22" text-anchor="middle" font-weight="normal">L56</text>
+</g>
+<text x="198" y="3088" font-size="24" text-anchor="end" font-weight="normal">T9</text>
+<g><title>T9, D[16:32], SMem slot S0; reader L25; sk byte offset 1152</title>
+<rect x="220" y="3041" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="310.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L25</text>
+</g>
+<g><title>T9, D[0:16], SMem slot S1; reader L9; sk byte offset 1168</title>
+<rect x="400" y="3041" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="490.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L9</text>
+</g>
+<g><title>T9, D[48:64], SMem slot S2; reader L57; sk byte offset 1184</title>
+<rect x="580" y="3041" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="670.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L57</text>
+</g>
+<g><title>T9, D[32:48], SMem slot S3; reader L41; sk byte offset 1200</title>
+<rect x="760" y="3041" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="850.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L41</text>
+</g>
+<g><title>T9, D[80:96], SMem slot S4; reader L25; sk byte offset 1216</title>
+<rect x="940" y="3041" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1030.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L25</text>
+</g>
+<g><title>T9, D[64:80], SMem slot S5; reader L9; sk byte offset 1232</title>
+<rect x="1120" y="3041" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1210.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L9</text>
+</g>
+<g><title>T9, D[112:128], SMem slot S6; reader L57; sk byte offset 1248</title>
+<rect x="1300" y="3041" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1390.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L57</text>
+</g>
+<g><title>T9, D[96:112], SMem slot S7; reader L41; sk byte offset 1264</title>
+<rect x="1480" y="3041" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3075" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1570.0" y="3106" font-size="22" text-anchor="middle" font-weight="normal">L41</text>
+</g>
+<text x="198" y="3172" font-size="24" text-anchor="end" font-weight="normal">T10</text>
+<g><title>T10, D[32:48], SMem slot S0; reader L42; sk byte offset 1280</title>
+<rect x="220" y="3125" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="310.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L42</text>
+</g>
+<g><title>T10, D[48:64], SMem slot S1; reader L58; sk byte offset 1296</title>
+<rect x="400" y="3125" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="490.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L58</text>
+</g>
+<g><title>T10, D[0:16], SMem slot S2; reader L10; sk byte offset 1312</title>
+<rect x="580" y="3125" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="670.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L10</text>
+</g>
+<g><title>T10, D[16:32], SMem slot S3; reader L26; sk byte offset 1328</title>
+<rect x="760" y="3125" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="850.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L26</text>
+</g>
+<g><title>T10, D[96:112], SMem slot S4; reader L42; sk byte offset 1344</title>
+<rect x="940" y="3125" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1030.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L42</text>
+</g>
+<g><title>T10, D[112:128], SMem slot S5; reader L58; sk byte offset 1360</title>
+<rect x="1120" y="3125" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1210.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L58</text>
+</g>
+<g><title>T10, D[64:80], SMem slot S6; reader L10; sk byte offset 1376</title>
+<rect x="1300" y="3125" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1390.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L10</text>
+</g>
+<g><title>T10, D[80:96], SMem slot S7; reader L26; sk byte offset 1392</title>
+<rect x="1480" y="3125" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3159" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1570.0" y="3190" font-size="22" text-anchor="middle" font-weight="normal">L26</text>
+</g>
+<text x="198" y="3256" font-size="24" text-anchor="end" font-weight="normal">T11</text>
+<g><title>T11, D[48:64], SMem slot S0; reader L59; sk byte offset 1408</title>
+<rect x="220" y="3209" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="310.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L59</text>
+</g>
+<g><title>T11, D[32:48], SMem slot S1; reader L43; sk byte offset 1424</title>
+<rect x="400" y="3209" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="490.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L43</text>
+</g>
+<g><title>T11, D[16:32], SMem slot S2; reader L27; sk byte offset 1440</title>
+<rect x="580" y="3209" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="670.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L27</text>
+</g>
+<g><title>T11, D[0:16], SMem slot S3; reader L11; sk byte offset 1456</title>
+<rect x="760" y="3209" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="850.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L11</text>
+</g>
+<g><title>T11, D[112:128], SMem slot S4; reader L59; sk byte offset 1472</title>
+<rect x="940" y="3209" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="1030.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L59</text>
+</g>
+<g><title>T11, D[96:112], SMem slot S5; reader L43; sk byte offset 1488</title>
+<rect x="1120" y="3209" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="1210.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L43</text>
+</g>
+<g><title>T11, D[80:96], SMem slot S6; reader L27; sk byte offset 1504</title>
+<rect x="1300" y="3209" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="1390.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L27</text>
+</g>
+<g><title>T11, D[64:80], SMem slot S7; reader L11; sk byte offset 1520</title>
+<rect x="1480" y="3209" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3243" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="1570.0" y="3274" font-size="22" text-anchor="middle" font-weight="normal">L11</text>
+</g>
+<text x="198" y="3340" font-size="24" text-anchor="end" font-weight="normal">T12</text>
+<g><title>T12, D[64:80], SMem slot S0; reader L12; sk byte offset 1536</title>
+<rect x="220" y="3293" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="310.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L12</text>
+</g>
+<g><title>T12, D[80:96], SMem slot S1; reader L28; sk byte offset 1552</title>
+<rect x="400" y="3293" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="490.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L28</text>
+</g>
+<g><title>T12, D[96:112], SMem slot S2; reader L44; sk byte offset 1568</title>
+<rect x="580" y="3293" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="670.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L44</text>
+</g>
+<g><title>T12, D[112:128], SMem slot S3; reader L60; sk byte offset 1584</title>
+<rect x="760" y="3293" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="850.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L60</text>
+</g>
+<g><title>T12, D[0:16], SMem slot S4; reader L12; sk byte offset 1600</title>
+<rect x="940" y="3293" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1030.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L12</text>
+</g>
+<g><title>T12, D[16:32], SMem slot S5; reader L28; sk byte offset 1616</title>
+<rect x="1120" y="3293" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1210.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L28</text>
+</g>
+<g><title>T12, D[32:48], SMem slot S6; reader L44; sk byte offset 1632</title>
+<rect x="1300" y="3293" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1390.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L44</text>
+</g>
+<g><title>T12, D[48:64], SMem slot S7; reader L60; sk byte offset 1648</title>
+<rect x="1480" y="3293" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3327" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1570.0" y="3358" font-size="22" text-anchor="middle" font-weight="normal">L60</text>
+</g>
+<text x="198" y="3424" font-size="24" text-anchor="end" font-weight="normal">T13</text>
+<g><title>T13, D[80:96], SMem slot S0; reader L29; sk byte offset 1664</title>
+<rect x="220" y="3377" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="310.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L29</text>
+</g>
+<g><title>T13, D[64:80], SMem slot S1; reader L13; sk byte offset 1680</title>
+<rect x="400" y="3377" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="490.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L13</text>
+</g>
+<g><title>T13, D[112:128], SMem slot S2; reader L61; sk byte offset 1696</title>
+<rect x="580" y="3377" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="670.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L61</text>
+</g>
+<g><title>T13, D[96:112], SMem slot S3; reader L45; sk byte offset 1712</title>
+<rect x="760" y="3377" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="850.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L45</text>
+</g>
+<g><title>T13, D[16:32], SMem slot S4; reader L29; sk byte offset 1728</title>
+<rect x="940" y="3377" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1030.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L29</text>
+</g>
+<g><title>T13, D[0:16], SMem slot S5; reader L13; sk byte offset 1744</title>
+<rect x="1120" y="3377" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1210.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L13</text>
+</g>
+<g><title>T13, D[48:64], SMem slot S6; reader L61; sk byte offset 1760</title>
+<rect x="1300" y="3377" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1390.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L61</text>
+</g>
+<g><title>T13, D[32:48], SMem slot S7; reader L45; sk byte offset 1776</title>
+<rect x="1480" y="3377" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3411" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1570.0" y="3442" font-size="22" text-anchor="middle" font-weight="normal">L45</text>
+</g>
+<text x="198" y="3508" font-size="24" text-anchor="end" font-weight="normal">T14</text>
+<g><title>T14, D[96:112], SMem slot S0; reader L46; sk byte offset 1792</title>
+<rect x="220" y="3461" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="310.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L46</text>
+</g>
+<g><title>T14, D[112:128], SMem slot S1; reader L62; sk byte offset 1808</title>
+<rect x="400" y="3461" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="490.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L62</text>
+</g>
+<g><title>T14, D[64:80], SMem slot S2; reader L14; sk byte offset 1824</title>
+<rect x="580" y="3461" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="670.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L14</text>
+</g>
+<g><title>T14, D[80:96], SMem slot S3; reader L30; sk byte offset 1840</title>
+<rect x="760" y="3461" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="850.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L30</text>
+</g>
+<g><title>T14, D[32:48], SMem slot S4; reader L46; sk byte offset 1856</title>
+<rect x="940" y="3461" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1030.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L46</text>
+</g>
+<g><title>T14, D[48:64], SMem slot S5; reader L62; sk byte offset 1872</title>
+<rect x="1120" y="3461" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1210.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L62</text>
+</g>
+<g><title>T14, D[0:16], SMem slot S6; reader L14; sk byte offset 1888</title>
+<rect x="1300" y="3461" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1390.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L14</text>
+</g>
+<g><title>T14, D[16:32], SMem slot S7; reader L30; sk byte offset 1904</title>
+<rect x="1480" y="3461" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3495" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1570.0" y="3526" font-size="22" text-anchor="middle" font-weight="normal">L30</text>
+</g>
+<text x="198" y="3592" font-size="24" text-anchor="end" font-weight="normal">T15</text>
+<g><title>T15, D[112:128], SMem slot S0; reader L63; sk byte offset 1920</title>
+<rect x="220" y="3545" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="310.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D112:128</text>
+<text x="310.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L63</text>
+</g>
+<g><title>T15, D[96:112], SMem slot S1; reader L47; sk byte offset 1936</title>
+<rect x="400" y="3545" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="490.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D96:112</text>
+<text x="490.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L47</text>
+</g>
+<g><title>T15, D[80:96], SMem slot S2; reader L31; sk byte offset 1952</title>
+<rect x="580" y="3545" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="670.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D80:96</text>
+<text x="670.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L31</text>
+</g>
+<g><title>T15, D[64:80], SMem slot S3; reader L15; sk byte offset 1968</title>
+<rect x="760" y="3545" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="850.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D64:80</text>
+<text x="850.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L15</text>
+</g>
+<g><title>T15, D[48:64], SMem slot S4; reader L63; sk byte offset 1984</title>
+<rect x="940" y="3545" width="180" height="84" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="1030.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D48:64</text>
+<text x="1030.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L63</text>
+</g>
+<g><title>T15, D[32:48], SMem slot S5; reader L47; sk byte offset 2000</title>
+<rect x="1120" y="3545" width="180" height="84" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="1210.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D32:48</text>
+<text x="1210.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L47</text>
+</g>
+<g><title>T15, D[16:32], SMem slot S6; reader L31; sk byte offset 2016</title>
+<rect x="1300" y="3545" width="180" height="84" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="1390.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D16:32</text>
+<text x="1390.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L31</text>
+</g>
+<g><title>T15, D[0:16], SMem slot S7; reader L15; sk byte offset 2032</title>
+<rect x="1480" y="3545" width="180" height="84" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="1570.0" y="3579" font-size="24" text-anchor="middle" font-weight="normal">D0:16</text>
+<text x="1570.0" y="3610" font-size="22" text-anchor="middle" font-weight="normal">L15</text>
+</g>
+<rect x="220" y="2285" width="1440" height="1344" fill="none" stroke="#526174" stroke-width="2" rx="0"/>
+<path d="M220 2957 L1660 2957" stroke="#526174" stroke-width="3" fill="none"/>
+<text x="1690" y="2294" font-size="21" text-anchor="start" font-weight="normal">0 B</text>
+<text x="1690" y="2966" font-size="21" text-anchor="start" font-weight="normal">1024 B</text>
+<text x="1690" y="3638" font-size="21" text-anchor="start" font-weight="normal">2048 B</text>
+<text x="2700" y="2153" font-size="32" text-anchor="start" font-weight="bold">Reg · rk[2]</text>
+<text x="2700" y="2202" font-size="25" text-anchor="start" font-weight="normal">64 lanes × 2 vectors · 16 FP8 / cell</text>
+<text x="3060.0" y="2263" font-size="27" text-anchor="middle" font-weight="bold">rk[0]</text>
+<text x="3780.0" y="2263" font-size="27" text-anchor="middle" font-weight="bold">rk[1]</text>
+<text x="2678" y="2302" font-size="19" text-anchor="end" font-weight="normal">L0</text>
+<g><title>L0, rk[0] = K[T0, D0:16], sk offset 0</title>
+<rect x="2700" y="2285" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2301" font-size="19" text-anchor="middle" font-weight="normal">T0  D0:16  ← S0</text>
+<rect x="2702" y="2287" width="716" height="17" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<g><title>L0, rk[1] = K[T0, D64:80], sk offset 64</title>
+<rect x="3420" y="2285" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2301" font-size="19" text-anchor="middle" font-weight="normal">T0  D64:80  ← S4</text>
+<rect x="3422" y="2287" width="716" height="17" fill="none" stroke="#17212e" stroke-width="3" rx="0"/>
+</g>
+<path d="M2700 2285 L4140 2285" stroke="#526174" stroke-width="2" fill="none"/>
+<text x="2678" y="2323" font-size="19" text-anchor="end" font-weight="normal">L1</text>
+<g><title>L1, rk[0] = K[T1, D0:16], sk offset 144</title>
+<rect x="2700" y="2306" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2322" font-size="19" text-anchor="middle" font-weight="normal">T1  D0:16  ← S1</text>
+<rect x="2703" y="2309" width="714" height="15" fill="none" stroke="#096de0" stroke-width="4" rx="0"/>
+</g>
+<g><title>L1, rk[1] = K[T1, D64:80], sk offset 208</title>
+<rect x="3420" y="2306" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2322" font-size="19" text-anchor="middle" font-weight="normal">T1  D64:80  ← S5</text>
+</g>
+<text x="2678" y="2344" font-size="19" text-anchor="end" font-weight="normal">L2</text>
+<g><title>L2, rk[0] = K[T2, D0:16], sk offset 288</title>
+<rect x="2700" y="2327" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2343" font-size="19" text-anchor="middle" font-weight="normal">T2  D0:16  ← S2</text>
+</g>
+<g><title>L2, rk[1] = K[T2, D64:80], sk offset 352</title>
+<rect x="3420" y="2327" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2343" font-size="19" text-anchor="middle" font-weight="normal">T2  D64:80  ← S6</text>
+</g>
+<text x="2678" y="2365" font-size="19" text-anchor="end" font-weight="normal">L3</text>
+<g><title>L3, rk[0] = K[T3, D0:16], sk offset 432</title>
+<rect x="2700" y="2348" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2364" font-size="19" text-anchor="middle" font-weight="normal">T3  D0:16  ← S3</text>
+</g>
+<g><title>L3, rk[1] = K[T3, D64:80], sk offset 496</title>
+<rect x="3420" y="2348" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2364" font-size="19" text-anchor="middle" font-weight="normal">T3  D64:80  ← S7</text>
+</g>
+<text x="2678" y="2386" font-size="19" text-anchor="end" font-weight="normal">L4</text>
+<g><title>L4, rk[0] = K[T4, D0:16], sk offset 576</title>
+<rect x="2700" y="2369" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2385" font-size="19" text-anchor="middle" font-weight="normal">T4  D0:16  ← S4</text>
+</g>
+<g><title>L4, rk[1] = K[T4, D64:80], sk offset 512</title>
+<rect x="3420" y="2369" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2385" font-size="19" text-anchor="middle" font-weight="normal">T4  D64:80  ← S0</text>
+</g>
+<text x="2678" y="2407" font-size="19" text-anchor="end" font-weight="normal">L5</text>
+<g><title>L5, rk[0] = K[T5, D0:16], sk offset 720</title>
+<rect x="2700" y="2390" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2406" font-size="19" text-anchor="middle" font-weight="normal">T5  D0:16  ← S5</text>
+</g>
+<g><title>L5, rk[1] = K[T5, D64:80], sk offset 656</title>
+<rect x="3420" y="2390" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2406" font-size="19" text-anchor="middle" font-weight="normal">T5  D64:80  ← S1</text>
+</g>
+<text x="2678" y="2428" font-size="19" text-anchor="end" font-weight="normal">L6</text>
+<g><title>L6, rk[0] = K[T6, D0:16], sk offset 864</title>
+<rect x="2700" y="2411" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2427" font-size="19" text-anchor="middle" font-weight="normal">T6  D0:16  ← S6</text>
+</g>
+<g><title>L6, rk[1] = K[T6, D64:80], sk offset 800</title>
+<rect x="3420" y="2411" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2427" font-size="19" text-anchor="middle" font-weight="normal">T6  D64:80  ← S2</text>
+</g>
+<text x="2678" y="2449" font-size="19" text-anchor="end" font-weight="normal">L7</text>
+<g><title>L7, rk[0] = K[T7, D0:16], sk offset 1008</title>
+<rect x="2700" y="2432" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2448" font-size="19" text-anchor="middle" font-weight="normal">T7  D0:16  ← S7</text>
+</g>
+<g><title>L7, rk[1] = K[T7, D64:80], sk offset 944</title>
+<rect x="3420" y="2432" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2448" font-size="19" text-anchor="middle" font-weight="normal">T7  D64:80  ← S3</text>
+</g>
+<text x="2678" y="2470" font-size="19" text-anchor="end" font-weight="normal">L8</text>
+<g><title>L8, rk[0] = K[T8, D0:16], sk offset 1024</title>
+<rect x="2700" y="2453" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2469" font-size="19" text-anchor="middle" font-weight="normal">T8  D0:16  ← S0</text>
+</g>
+<g><title>L8, rk[1] = K[T8, D64:80], sk offset 1088</title>
+<rect x="3420" y="2453" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2469" font-size="19" text-anchor="middle" font-weight="normal">T8  D64:80  ← S4</text>
+</g>
+<text x="2678" y="2491" font-size="19" text-anchor="end" font-weight="normal">L9</text>
+<g><title>L9, rk[0] = K[T9, D0:16], sk offset 1168</title>
+<rect x="2700" y="2474" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2490" font-size="19" text-anchor="middle" font-weight="normal">T9  D0:16  ← S1</text>
+</g>
+<g><title>L9, rk[1] = K[T9, D64:80], sk offset 1232</title>
+<rect x="3420" y="2474" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2490" font-size="19" text-anchor="middle" font-weight="normal">T9  D64:80  ← S5</text>
+</g>
+<text x="2678" y="2512" font-size="19" text-anchor="end" font-weight="normal">L10</text>
+<g><title>L10, rk[0] = K[T10, D0:16], sk offset 1312</title>
+<rect x="2700" y="2495" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2511" font-size="19" text-anchor="middle" font-weight="normal">T10  D0:16  ← S2</text>
+</g>
+<g><title>L10, rk[1] = K[T10, D64:80], sk offset 1376</title>
+<rect x="3420" y="2495" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2511" font-size="19" text-anchor="middle" font-weight="normal">T10  D64:80  ← S6</text>
+</g>
+<text x="2678" y="2533" font-size="19" text-anchor="end" font-weight="normal">L11</text>
+<g><title>L11, rk[0] = K[T11, D0:16], sk offset 1456</title>
+<rect x="2700" y="2516" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2532" font-size="19" text-anchor="middle" font-weight="normal">T11  D0:16  ← S3</text>
+</g>
+<g><title>L11, rk[1] = K[T11, D64:80], sk offset 1520</title>
+<rect x="3420" y="2516" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2532" font-size="19" text-anchor="middle" font-weight="normal">T11  D64:80  ← S7</text>
+</g>
+<text x="2678" y="2554" font-size="19" text-anchor="end" font-weight="normal">L12</text>
+<g><title>L12, rk[0] = K[T12, D0:16], sk offset 1600</title>
+<rect x="2700" y="2537" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2553" font-size="19" text-anchor="middle" font-weight="normal">T12  D0:16  ← S4</text>
+</g>
+<g><title>L12, rk[1] = K[T12, D64:80], sk offset 1536</title>
+<rect x="3420" y="2537" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2553" font-size="19" text-anchor="middle" font-weight="normal">T12  D64:80  ← S0</text>
+</g>
+<text x="2678" y="2575" font-size="19" text-anchor="end" font-weight="normal">L13</text>
+<g><title>L13, rk[0] = K[T13, D0:16], sk offset 1744</title>
+<rect x="2700" y="2558" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2574" font-size="19" text-anchor="middle" font-weight="normal">T13  D0:16  ← S5</text>
+</g>
+<g><title>L13, rk[1] = K[T13, D64:80], sk offset 1680</title>
+<rect x="3420" y="2558" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2574" font-size="19" text-anchor="middle" font-weight="normal">T13  D64:80  ← S1</text>
+</g>
+<text x="2678" y="2596" font-size="19" text-anchor="end" font-weight="normal">L14</text>
+<g><title>L14, rk[0] = K[T14, D0:16], sk offset 1888</title>
+<rect x="2700" y="2579" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2595" font-size="19" text-anchor="middle" font-weight="normal">T14  D0:16  ← S6</text>
+</g>
+<g><title>L14, rk[1] = K[T14, D64:80], sk offset 1824</title>
+<rect x="3420" y="2579" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2595" font-size="19" text-anchor="middle" font-weight="normal">T14  D64:80  ← S2</text>
+</g>
+<text x="2678" y="2617" font-size="19" text-anchor="end" font-weight="normal">L15</text>
+<g><title>L15, rk[0] = K[T15, D0:16], sk offset 2032</title>
+<rect x="2700" y="2600" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2616" font-size="19" text-anchor="middle" font-weight="normal">T15  D0:16  ← S7</text>
+</g>
+<g><title>L15, rk[1] = K[T15, D64:80], sk offset 1968</title>
+<rect x="3420" y="2600" width="720" height="21" fill="#cbc8ed" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2616" font-size="19" text-anchor="middle" font-weight="normal">T15  D64:80  ← S3</text>
+</g>
+<text x="2678" y="2638" font-size="19" text-anchor="end" font-weight="normal">L16</text>
+<g><title>L16, rk[0] = K[T0, D16:32], sk offset 16</title>
+<rect x="2700" y="2621" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2637" font-size="19" text-anchor="middle" font-weight="normal">T0  D16:32  ← S1</text>
+</g>
+<g><title>L16, rk[1] = K[T0, D80:96], sk offset 80</title>
+<rect x="3420" y="2621" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2637" font-size="19" text-anchor="middle" font-weight="normal">T0  D80:96  ← S5</text>
+</g>
+<path d="M2700 2621 L4140 2621" stroke="#526174" stroke-width="2" fill="none"/>
+<text x="2678" y="2659" font-size="19" text-anchor="end" font-weight="normal">L17</text>
+<g><title>L17, rk[0] = K[T1, D16:32], sk offset 128</title>
+<rect x="2700" y="2642" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2658" font-size="19" text-anchor="middle" font-weight="normal">T1  D16:32  ← S0</text>
+</g>
+<g><title>L17, rk[1] = K[T1, D80:96], sk offset 192</title>
+<rect x="3420" y="2642" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2658" font-size="19" text-anchor="middle" font-weight="normal">T1  D80:96  ← S4</text>
+</g>
+<text x="2678" y="2680" font-size="19" text-anchor="end" font-weight="normal">L18</text>
+<g><title>L18, rk[0] = K[T2, D16:32], sk offset 304</title>
+<rect x="2700" y="2663" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2679" font-size="19" text-anchor="middle" font-weight="normal">T2  D16:32  ← S3</text>
+</g>
+<g><title>L18, rk[1] = K[T2, D80:96], sk offset 368</title>
+<rect x="3420" y="2663" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2679" font-size="19" text-anchor="middle" font-weight="normal">T2  D80:96  ← S7</text>
+</g>
+<text x="2678" y="2701" font-size="19" text-anchor="end" font-weight="normal">L19</text>
+<g><title>L19, rk[0] = K[T3, D16:32], sk offset 416</title>
+<rect x="2700" y="2684" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2700" font-size="19" text-anchor="middle" font-weight="normal">T3  D16:32  ← S2</text>
+</g>
+<g><title>L19, rk[1] = K[T3, D80:96], sk offset 480</title>
+<rect x="3420" y="2684" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2700" font-size="19" text-anchor="middle" font-weight="normal">T3  D80:96  ← S6</text>
+</g>
+<text x="2678" y="2722" font-size="19" text-anchor="end" font-weight="normal">L20</text>
+<g><title>L20, rk[0] = K[T4, D16:32], sk offset 592</title>
+<rect x="2700" y="2705" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2721" font-size="19" text-anchor="middle" font-weight="normal">T4  D16:32  ← S5</text>
+</g>
+<g><title>L20, rk[1] = K[T4, D80:96], sk offset 528</title>
+<rect x="3420" y="2705" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2721" font-size="19" text-anchor="middle" font-weight="normal">T4  D80:96  ← S1</text>
+</g>
+<text x="2678" y="2743" font-size="19" text-anchor="end" font-weight="normal">L21</text>
+<g><title>L21, rk[0] = K[T5, D16:32], sk offset 704</title>
+<rect x="2700" y="2726" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2742" font-size="19" text-anchor="middle" font-weight="normal">T5  D16:32  ← S4</text>
+</g>
+<g><title>L21, rk[1] = K[T5, D80:96], sk offset 640</title>
+<rect x="3420" y="2726" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2742" font-size="19" text-anchor="middle" font-weight="normal">T5  D80:96  ← S0</text>
+</g>
+<text x="2678" y="2764" font-size="19" text-anchor="end" font-weight="normal">L22</text>
+<g><title>L22, rk[0] = K[T6, D16:32], sk offset 880</title>
+<rect x="2700" y="2747" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2763" font-size="19" text-anchor="middle" font-weight="normal">T6  D16:32  ← S7</text>
+</g>
+<g><title>L22, rk[1] = K[T6, D80:96], sk offset 816</title>
+<rect x="3420" y="2747" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2763" font-size="19" text-anchor="middle" font-weight="normal">T6  D80:96  ← S3</text>
+</g>
+<text x="2678" y="2785" font-size="19" text-anchor="end" font-weight="normal">L23</text>
+<g><title>L23, rk[0] = K[T7, D16:32], sk offset 992</title>
+<rect x="2700" y="2768" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2784" font-size="19" text-anchor="middle" font-weight="normal">T7  D16:32  ← S6</text>
+</g>
+<g><title>L23, rk[1] = K[T7, D80:96], sk offset 928</title>
+<rect x="3420" y="2768" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2784" font-size="19" text-anchor="middle" font-weight="normal">T7  D80:96  ← S2</text>
+</g>
+<text x="2678" y="2806" font-size="19" text-anchor="end" font-weight="normal">L24</text>
+<g><title>L24, rk[0] = K[T8, D16:32], sk offset 1040</title>
+<rect x="2700" y="2789" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2805" font-size="19" text-anchor="middle" font-weight="normal">T8  D16:32  ← S1</text>
+</g>
+<g><title>L24, rk[1] = K[T8, D80:96], sk offset 1104</title>
+<rect x="3420" y="2789" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2805" font-size="19" text-anchor="middle" font-weight="normal">T8  D80:96  ← S5</text>
+</g>
+<text x="2678" y="2827" font-size="19" text-anchor="end" font-weight="normal">L25</text>
+<g><title>L25, rk[0] = K[T9, D16:32], sk offset 1152</title>
+<rect x="2700" y="2810" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2826" font-size="19" text-anchor="middle" font-weight="normal">T9  D16:32  ← S0</text>
+</g>
+<g><title>L25, rk[1] = K[T9, D80:96], sk offset 1216</title>
+<rect x="3420" y="2810" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2826" font-size="19" text-anchor="middle" font-weight="normal">T9  D80:96  ← S4</text>
+</g>
+<text x="2678" y="2848" font-size="19" text-anchor="end" font-weight="normal">L26</text>
+<g><title>L26, rk[0] = K[T10, D16:32], sk offset 1328</title>
+<rect x="2700" y="2831" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2847" font-size="19" text-anchor="middle" font-weight="normal">T10  D16:32  ← S3</text>
+</g>
+<g><title>L26, rk[1] = K[T10, D80:96], sk offset 1392</title>
+<rect x="3420" y="2831" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2847" font-size="19" text-anchor="middle" font-weight="normal">T10  D80:96  ← S7</text>
+</g>
+<text x="2678" y="2869" font-size="19" text-anchor="end" font-weight="normal">L27</text>
+<g><title>L27, rk[0] = K[T11, D16:32], sk offset 1440</title>
+<rect x="2700" y="2852" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2868" font-size="19" text-anchor="middle" font-weight="normal">T11  D16:32  ← S2</text>
+</g>
+<g><title>L27, rk[1] = K[T11, D80:96], sk offset 1504</title>
+<rect x="3420" y="2852" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2868" font-size="19" text-anchor="middle" font-weight="normal">T11  D80:96  ← S6</text>
+</g>
+<text x="2678" y="2890" font-size="19" text-anchor="end" font-weight="normal">L28</text>
+<g><title>L28, rk[0] = K[T12, D16:32], sk offset 1616</title>
+<rect x="2700" y="2873" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2889" font-size="19" text-anchor="middle" font-weight="normal">T12  D16:32  ← S5</text>
+</g>
+<g><title>L28, rk[1] = K[T12, D80:96], sk offset 1552</title>
+<rect x="3420" y="2873" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2889" font-size="19" text-anchor="middle" font-weight="normal">T12  D80:96  ← S1</text>
+</g>
+<text x="2678" y="2911" font-size="19" text-anchor="end" font-weight="normal">L29</text>
+<g><title>L29, rk[0] = K[T13, D16:32], sk offset 1728</title>
+<rect x="2700" y="2894" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2910" font-size="19" text-anchor="middle" font-weight="normal">T13  D16:32  ← S4</text>
+</g>
+<g><title>L29, rk[1] = K[T13, D80:96], sk offset 1664</title>
+<rect x="3420" y="2894" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2910" font-size="19" text-anchor="middle" font-weight="normal">T13  D80:96  ← S0</text>
+</g>
+<text x="2678" y="2932" font-size="19" text-anchor="end" font-weight="normal">L30</text>
+<g><title>L30, rk[0] = K[T14, D16:32], sk offset 1904</title>
+<rect x="2700" y="2915" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2931" font-size="19" text-anchor="middle" font-weight="normal">T14  D16:32  ← S7</text>
+</g>
+<g><title>L30, rk[1] = K[T14, D80:96], sk offset 1840</title>
+<rect x="3420" y="2915" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2931" font-size="19" text-anchor="middle" font-weight="normal">T14  D80:96  ← S3</text>
+</g>
+<text x="2678" y="2953" font-size="19" text-anchor="end" font-weight="normal">L31</text>
+<g><title>L31, rk[0] = K[T15, D16:32], sk offset 2016</title>
+<rect x="2700" y="2936" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2952" font-size="19" text-anchor="middle" font-weight="normal">T15  D16:32  ← S6</text>
+</g>
+<g><title>L31, rk[1] = K[T15, D80:96], sk offset 1952</title>
+<rect x="3420" y="2936" width="720" height="21" fill="#ccebd7" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2952" font-size="19" text-anchor="middle" font-weight="normal">T15  D80:96  ← S2</text>
+</g>
+<text x="2678" y="2974" font-size="19" text-anchor="end" font-weight="normal">L32</text>
+<g><title>L32, rk[0] = K[T0, D32:48], sk offset 32</title>
+<rect x="2700" y="2957" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2973" font-size="19" text-anchor="middle" font-weight="normal">T0  D32:48  ← S2</text>
+</g>
+<g><title>L32, rk[1] = K[T0, D96:112], sk offset 96</title>
+<rect x="3420" y="2957" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2973" font-size="19" text-anchor="middle" font-weight="normal">T0  D96:112  ← S6</text>
+</g>
+<path d="M2700 2957 L4140 2957" stroke="#526174" stroke-width="2" fill="none"/>
+<text x="2678" y="2995" font-size="19" text-anchor="end" font-weight="normal">L33</text>
+<g><title>L33, rk[0] = K[T1, D32:48], sk offset 176</title>
+<rect x="2700" y="2978" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="2994" font-size="19" text-anchor="middle" font-weight="normal">T1  D32:48  ← S3</text>
+</g>
+<g><title>L33, rk[1] = K[T1, D96:112], sk offset 240</title>
+<rect x="3420" y="2978" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="2994" font-size="19" text-anchor="middle" font-weight="normal">T1  D96:112  ← S7</text>
+</g>
+<text x="2678" y="3016" font-size="19" text-anchor="end" font-weight="normal">L34</text>
+<g><title>L34, rk[0] = K[T2, D32:48], sk offset 256</title>
+<rect x="2700" y="2999" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3015" font-size="19" text-anchor="middle" font-weight="normal">T2  D32:48  ← S0</text>
+</g>
+<g><title>L34, rk[1] = K[T2, D96:112], sk offset 320</title>
+<rect x="3420" y="2999" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3015" font-size="19" text-anchor="middle" font-weight="normal">T2  D96:112  ← S4</text>
+</g>
+<text x="2678" y="3037" font-size="19" text-anchor="end" font-weight="normal">L35</text>
+<g><title>L35, rk[0] = K[T3, D32:48], sk offset 400</title>
+<rect x="2700" y="3020" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3036" font-size="19" text-anchor="middle" font-weight="normal">T3  D32:48  ← S1</text>
+</g>
+<g><title>L35, rk[1] = K[T3, D96:112], sk offset 464</title>
+<rect x="3420" y="3020" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3036" font-size="19" text-anchor="middle" font-weight="normal">T3  D96:112  ← S5</text>
+</g>
+<text x="2678" y="3058" font-size="19" text-anchor="end" font-weight="normal">L36</text>
+<g><title>L36, rk[0] = K[T4, D32:48], sk offset 608</title>
+<rect x="2700" y="3041" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3057" font-size="19" text-anchor="middle" font-weight="normal">T4  D32:48  ← S6</text>
+</g>
+<g><title>L36, rk[1] = K[T4, D96:112], sk offset 544</title>
+<rect x="3420" y="3041" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3057" font-size="19" text-anchor="middle" font-weight="normal">T4  D96:112  ← S2</text>
+</g>
+<text x="2678" y="3079" font-size="19" text-anchor="end" font-weight="normal">L37</text>
+<g><title>L37, rk[0] = K[T5, D32:48], sk offset 752</title>
+<rect x="2700" y="3062" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3078" font-size="19" text-anchor="middle" font-weight="normal">T5  D32:48  ← S7</text>
+</g>
+<g><title>L37, rk[1] = K[T5, D96:112], sk offset 688</title>
+<rect x="3420" y="3062" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3078" font-size="19" text-anchor="middle" font-weight="normal">T5  D96:112  ← S3</text>
+</g>
+<text x="2678" y="3100" font-size="19" text-anchor="end" font-weight="normal">L38</text>
+<g><title>L38, rk[0] = K[T6, D32:48], sk offset 832</title>
+<rect x="2700" y="3083" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3099" font-size="19" text-anchor="middle" font-weight="normal">T6  D32:48  ← S4</text>
+</g>
+<g><title>L38, rk[1] = K[T6, D96:112], sk offset 768</title>
+<rect x="3420" y="3083" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3099" font-size="19" text-anchor="middle" font-weight="normal">T6  D96:112  ← S0</text>
+</g>
+<text x="2678" y="3121" font-size="19" text-anchor="end" font-weight="normal">L39</text>
+<g><title>L39, rk[0] = K[T7, D32:48], sk offset 976</title>
+<rect x="2700" y="3104" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3120" font-size="19" text-anchor="middle" font-weight="normal">T7  D32:48  ← S5</text>
+</g>
+<g><title>L39, rk[1] = K[T7, D96:112], sk offset 912</title>
+<rect x="3420" y="3104" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3120" font-size="19" text-anchor="middle" font-weight="normal">T7  D96:112  ← S1</text>
+</g>
+<text x="2678" y="3142" font-size="19" text-anchor="end" font-weight="normal">L40</text>
+<g><title>L40, rk[0] = K[T8, D32:48], sk offset 1056</title>
+<rect x="2700" y="3125" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3141" font-size="19" text-anchor="middle" font-weight="normal">T8  D32:48  ← S2</text>
+</g>
+<g><title>L40, rk[1] = K[T8, D96:112], sk offset 1120</title>
+<rect x="3420" y="3125" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3141" font-size="19" text-anchor="middle" font-weight="normal">T8  D96:112  ← S6</text>
+</g>
+<text x="2678" y="3163" font-size="19" text-anchor="end" font-weight="normal">L41</text>
+<g><title>L41, rk[0] = K[T9, D32:48], sk offset 1200</title>
+<rect x="2700" y="3146" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3162" font-size="19" text-anchor="middle" font-weight="normal">T9  D32:48  ← S3</text>
+</g>
+<g><title>L41, rk[1] = K[T9, D96:112], sk offset 1264</title>
+<rect x="3420" y="3146" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3162" font-size="19" text-anchor="middle" font-weight="normal">T9  D96:112  ← S7</text>
+</g>
+<text x="2678" y="3184" font-size="19" text-anchor="end" font-weight="normal">L42</text>
+<g><title>L42, rk[0] = K[T10, D32:48], sk offset 1280</title>
+<rect x="2700" y="3167" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3183" font-size="19" text-anchor="middle" font-weight="normal">T10  D32:48  ← S0</text>
+</g>
+<g><title>L42, rk[1] = K[T10, D96:112], sk offset 1344</title>
+<rect x="3420" y="3167" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3183" font-size="19" text-anchor="middle" font-weight="normal">T10  D96:112  ← S4</text>
+</g>
+<text x="2678" y="3205" font-size="19" text-anchor="end" font-weight="normal">L43</text>
+<g><title>L43, rk[0] = K[T11, D32:48], sk offset 1424</title>
+<rect x="2700" y="3188" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3204" font-size="19" text-anchor="middle" font-weight="normal">T11  D32:48  ← S1</text>
+</g>
+<g><title>L43, rk[1] = K[T11, D96:112], sk offset 1488</title>
+<rect x="3420" y="3188" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3204" font-size="19" text-anchor="middle" font-weight="normal">T11  D96:112  ← S5</text>
+</g>
+<text x="2678" y="3226" font-size="19" text-anchor="end" font-weight="normal">L44</text>
+<g><title>L44, rk[0] = K[T12, D32:48], sk offset 1632</title>
+<rect x="2700" y="3209" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3225" font-size="19" text-anchor="middle" font-weight="normal">T12  D32:48  ← S6</text>
+</g>
+<g><title>L44, rk[1] = K[T12, D96:112], sk offset 1568</title>
+<rect x="3420" y="3209" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3225" font-size="19" text-anchor="middle" font-weight="normal">T12  D96:112  ← S2</text>
+</g>
+<text x="2678" y="3247" font-size="19" text-anchor="end" font-weight="normal">L45</text>
+<g><title>L45, rk[0] = K[T13, D32:48], sk offset 1776</title>
+<rect x="2700" y="3230" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3246" font-size="19" text-anchor="middle" font-weight="normal">T13  D32:48  ← S7</text>
+</g>
+<g><title>L45, rk[1] = K[T13, D96:112], sk offset 1712</title>
+<rect x="3420" y="3230" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3246" font-size="19" text-anchor="middle" font-weight="normal">T13  D96:112  ← S3</text>
+</g>
+<text x="2678" y="3268" font-size="19" text-anchor="end" font-weight="normal">L46</text>
+<g><title>L46, rk[0] = K[T14, D32:48], sk offset 1856</title>
+<rect x="2700" y="3251" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3267" font-size="19" text-anchor="middle" font-weight="normal">T14  D32:48  ← S4</text>
+</g>
+<g><title>L46, rk[1] = K[T14, D96:112], sk offset 1792</title>
+<rect x="3420" y="3251" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3267" font-size="19" text-anchor="middle" font-weight="normal">T14  D96:112  ← S0</text>
+</g>
+<text x="2678" y="3289" font-size="19" text-anchor="end" font-weight="normal">L47</text>
+<g><title>L47, rk[0] = K[T15, D32:48], sk offset 2000</title>
+<rect x="2700" y="3272" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3288" font-size="19" text-anchor="middle" font-weight="normal">T15  D32:48  ← S5</text>
+</g>
+<g><title>L47, rk[1] = K[T15, D96:112], sk offset 1936</title>
+<rect x="3420" y="3272" width="720" height="21" fill="#fff0b6" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3288" font-size="19" text-anchor="middle" font-weight="normal">T15  D96:112  ← S1</text>
+</g>
+<text x="2678" y="3310" font-size="19" text-anchor="end" font-weight="normal">L48</text>
+<g><title>L48, rk[0] = K[T0, D48:64], sk offset 48</title>
+<rect x="2700" y="3293" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3309" font-size="19" text-anchor="middle" font-weight="normal">T0  D48:64  ← S3</text>
+</g>
+<g><title>L48, rk[1] = K[T0, D112:128], sk offset 112</title>
+<rect x="3420" y="3293" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3309" font-size="19" text-anchor="middle" font-weight="normal">T0  D112:128  ← S7</text>
+</g>
+<path d="M2700 3293 L4140 3293" stroke="#526174" stroke-width="2" fill="none"/>
+<text x="2678" y="3331" font-size="19" text-anchor="end" font-weight="normal">L49</text>
+<g><title>L49, rk[0] = K[T1, D48:64], sk offset 160</title>
+<rect x="2700" y="3314" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3330" font-size="19" text-anchor="middle" font-weight="normal">T1  D48:64  ← S2</text>
+</g>
+<g><title>L49, rk[1] = K[T1, D112:128], sk offset 224</title>
+<rect x="3420" y="3314" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3330" font-size="19" text-anchor="middle" font-weight="normal">T1  D112:128  ← S6</text>
+</g>
+<text x="2678" y="3352" font-size="19" text-anchor="end" font-weight="normal">L50</text>
+<g><title>L50, rk[0] = K[T2, D48:64], sk offset 272</title>
+<rect x="2700" y="3335" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3351" font-size="19" text-anchor="middle" font-weight="normal">T2  D48:64  ← S1</text>
+</g>
+<g><title>L50, rk[1] = K[T2, D112:128], sk offset 336</title>
+<rect x="3420" y="3335" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3351" font-size="19" text-anchor="middle" font-weight="normal">T2  D112:128  ← S5</text>
+</g>
+<text x="2678" y="3373" font-size="19" text-anchor="end" font-weight="normal">L51</text>
+<g><title>L51, rk[0] = K[T3, D48:64], sk offset 384</title>
+<rect x="2700" y="3356" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3372" font-size="19" text-anchor="middle" font-weight="normal">T3  D48:64  ← S0</text>
+</g>
+<g><title>L51, rk[1] = K[T3, D112:128], sk offset 448</title>
+<rect x="3420" y="3356" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3372" font-size="19" text-anchor="middle" font-weight="normal">T3  D112:128  ← S4</text>
+</g>
+<text x="2678" y="3394" font-size="19" text-anchor="end" font-weight="normal">L52</text>
+<g><title>L52, rk[0] = K[T4, D48:64], sk offset 624</title>
+<rect x="2700" y="3377" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3393" font-size="19" text-anchor="middle" font-weight="normal">T4  D48:64  ← S7</text>
+</g>
+<g><title>L52, rk[1] = K[T4, D112:128], sk offset 560</title>
+<rect x="3420" y="3377" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3393" font-size="19" text-anchor="middle" font-weight="normal">T4  D112:128  ← S3</text>
+</g>
+<text x="2678" y="3415" font-size="19" text-anchor="end" font-weight="normal">L53</text>
+<g><title>L53, rk[0] = K[T5, D48:64], sk offset 736</title>
+<rect x="2700" y="3398" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3414" font-size="19" text-anchor="middle" font-weight="normal">T5  D48:64  ← S6</text>
+</g>
+<g><title>L53, rk[1] = K[T5, D112:128], sk offset 672</title>
+<rect x="3420" y="3398" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3414" font-size="19" text-anchor="middle" font-weight="normal">T5  D112:128  ← S2</text>
+</g>
+<text x="2678" y="3436" font-size="19" text-anchor="end" font-weight="normal">L54</text>
+<g><title>L54, rk[0] = K[T6, D48:64], sk offset 848</title>
+<rect x="2700" y="3419" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3435" font-size="19" text-anchor="middle" font-weight="normal">T6  D48:64  ← S5</text>
+</g>
+<g><title>L54, rk[1] = K[T6, D112:128], sk offset 784</title>
+<rect x="3420" y="3419" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3435" font-size="19" text-anchor="middle" font-weight="normal">T6  D112:128  ← S1</text>
+</g>
+<text x="2678" y="3457" font-size="19" text-anchor="end" font-weight="normal">L55</text>
+<g><title>L55, rk[0] = K[T7, D48:64], sk offset 960</title>
+<rect x="2700" y="3440" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3456" font-size="19" text-anchor="middle" font-weight="normal">T7  D48:64  ← S4</text>
+</g>
+<g><title>L55, rk[1] = K[T7, D112:128], sk offset 896</title>
+<rect x="3420" y="3440" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3456" font-size="19" text-anchor="middle" font-weight="normal">T7  D112:128  ← S0</text>
+</g>
+<text x="2678" y="3478" font-size="19" text-anchor="end" font-weight="normal">L56</text>
+<g><title>L56, rk[0] = K[T8, D48:64], sk offset 1072</title>
+<rect x="2700" y="3461" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3477" font-size="19" text-anchor="middle" font-weight="normal">T8  D48:64  ← S3</text>
+</g>
+<g><title>L56, rk[1] = K[T8, D112:128], sk offset 1136</title>
+<rect x="3420" y="3461" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3477" font-size="19" text-anchor="middle" font-weight="normal">T8  D112:128  ← S7</text>
+</g>
+<text x="2678" y="3499" font-size="19" text-anchor="end" font-weight="normal">L57</text>
+<g><title>L57, rk[0] = K[T9, D48:64], sk offset 1184</title>
+<rect x="2700" y="3482" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3498" font-size="19" text-anchor="middle" font-weight="normal">T9  D48:64  ← S2</text>
+</g>
+<g><title>L57, rk[1] = K[T9, D112:128], sk offset 1248</title>
+<rect x="3420" y="3482" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3498" font-size="19" text-anchor="middle" font-weight="normal">T9  D112:128  ← S6</text>
+</g>
+<text x="2678" y="3520" font-size="19" text-anchor="end" font-weight="normal">L58</text>
+<g><title>L58, rk[0] = K[T10, D48:64], sk offset 1296</title>
+<rect x="2700" y="3503" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3519" font-size="19" text-anchor="middle" font-weight="normal">T10  D48:64  ← S1</text>
+</g>
+<g><title>L58, rk[1] = K[T10, D112:128], sk offset 1360</title>
+<rect x="3420" y="3503" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3519" font-size="19" text-anchor="middle" font-weight="normal">T10  D112:128  ← S5</text>
+</g>
+<text x="2678" y="3541" font-size="19" text-anchor="end" font-weight="normal">L59</text>
+<g><title>L59, rk[0] = K[T11, D48:64], sk offset 1408</title>
+<rect x="2700" y="3524" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3540" font-size="19" text-anchor="middle" font-weight="normal">T11  D48:64  ← S0</text>
+</g>
+<g><title>L59, rk[1] = K[T11, D112:128], sk offset 1472</title>
+<rect x="3420" y="3524" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3540" font-size="19" text-anchor="middle" font-weight="normal">T11  D112:128  ← S4</text>
+</g>
+<text x="2678" y="3562" font-size="19" text-anchor="end" font-weight="normal">L60</text>
+<g><title>L60, rk[0] = K[T12, D48:64], sk offset 1648</title>
+<rect x="2700" y="3545" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3561" font-size="19" text-anchor="middle" font-weight="normal">T12  D48:64  ← S7</text>
+</g>
+<g><title>L60, rk[1] = K[T12, D112:128], sk offset 1584</title>
+<rect x="3420" y="3545" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3561" font-size="19" text-anchor="middle" font-weight="normal">T12  D112:128  ← S3</text>
+</g>
+<text x="2678" y="3583" font-size="19" text-anchor="end" font-weight="normal">L61</text>
+<g><title>L61, rk[0] = K[T13, D48:64], sk offset 1760</title>
+<rect x="2700" y="3566" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3582" font-size="19" text-anchor="middle" font-weight="normal">T13  D48:64  ← S6</text>
+</g>
+<g><title>L61, rk[1] = K[T13, D112:128], sk offset 1696</title>
+<rect x="3420" y="3566" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3582" font-size="19" text-anchor="middle" font-weight="normal">T13  D112:128  ← S2</text>
+</g>
+<text x="2678" y="3604" font-size="19" text-anchor="end" font-weight="normal">L62</text>
+<g><title>L62, rk[0] = K[T14, D48:64], sk offset 1872</title>
+<rect x="2700" y="3587" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3603" font-size="19" text-anchor="middle" font-weight="normal">T14  D48:64  ← S5</text>
+</g>
+<g><title>L62, rk[1] = K[T14, D112:128], sk offset 1808</title>
+<rect x="3420" y="3587" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3603" font-size="19" text-anchor="middle" font-weight="normal">T14  D112:128  ← S1</text>
+</g>
+<text x="2678" y="3625" font-size="19" text-anchor="end" font-weight="normal">L63</text>
+<g><title>L63, rk[0] = K[T15, D48:64], sk offset 1984</title>
+<rect x="2700" y="3608" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3060.0" y="3624" font-size="19" text-anchor="middle" font-weight="normal">T15  D48:64  ← S4</text>
+</g>
+<g><title>L63, rk[1] = K[T15, D112:128], sk offset 1920</title>
+<rect x="3420" y="3608" width="720" height="21" fill="#f2cbd3" stroke="white" stroke-width="1" rx="0"/>
+<text x="3780.0" y="3624" font-size="19" text-anchor="middle" font-weight="normal">T15  D112:128  ← S0</text>
+</g>
+<rect x="2700" y="2285" width="1440" height="1344" fill="none" stroke="#526174" stroke-width="2" rx="0"/>
+<path d="M3420 2285 L3420 3629" stroke="#526174" stroke-width="3" fill="none"/>
+<text x="220" y="3700" font-size="27" text-anchor="start" font-weight="normal">S = (L/16 + 4d) ^ ((L%16) &amp; 7)</text>
+<text x="2700" y="3700" font-size="27" text-anchor="start" font-weight="normal">T = L%16 · Dblock = L/16 + 4d</text>
+<text x="220" y="3760" font-size="27" text-anchor="start" font-weight="normal">src = sk + (L%16) × 128 + S × 16</text>
+<text x="2700" y="3760" font-size="25" text-anchor="start" font-weight="normal">d ∈ {0,1}</text>
+</svg>
