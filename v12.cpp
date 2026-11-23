@@ -231,7 +231,7 @@ void check(hipError_t status) {
 }
 
 int main(int argc, char** argv) {
-    // ./vv6c [pages=1769] [device=0] [fake_prefix=0]
+    // ./v12 [pages=1769] [device=0] [fake_prefix=0]
     const int pages = argc > 1 ? atoi(argv[1]) : 1769;
     const int device = argc > 2 ? atoi(argv[2]) : 0;
     const bool fake_prefix = argc > 3 && atoi(argv[3]) != 0;

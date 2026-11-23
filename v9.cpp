@@ -1,6 +1,6 @@
 // Standalone v6c2: no project headers or input files.
-// Build: hipcc --offload-arch=gfx938 -O3 v6c2.cpp -o v6c2
-// Run: ./v6c2 [pages=1769] [device=0] [fake_prefix=0]
+// Build: hipcc --offload-arch=gfx938 -O3 v9.cpp -o v9
+// Run: ./v9 [pages=1769] [device=0] [fake_prefix=0]
 
 #include <hip/hip_runtime.h>
 #include <cstdint>
@@ -221,7 +221,7 @@ void check(hipError_t status) {
 }
 
 int main(int argc, char** argv) {
-    // ./vv6c2 [pages=1769] [device=0] [fake_prefix=0]
+    // ./v9 [pages=1769] [device=0] [fake_prefix=0]
     const int pages = argc > 1 ? atoi(argv[1]) : 1769;
     const int device = argc > 2 ? atoi(argv[2]) : 0;
     const bool fake_prefix = argc > 3 && atoi(argv[3]) != 0;
