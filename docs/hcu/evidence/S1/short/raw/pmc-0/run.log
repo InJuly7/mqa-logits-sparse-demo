@@ -1,0 +1,10 @@
+v6c mode=random prefix_tokens=0 random_suffix_tokens=16384
+device=BW1101 arch=gfx938:sramecc+:xnack- CU=64 clock_kHz=1350000
+HIP_PROF:on Tue Dec 29 16:41:05 2026
+HIP_PROF:process id '813621'
+HIP_PROF:db file '/tmp/mqa-handbook.T3FM5oNa/short/raw/pmc-0/metrics.db'
+HIP_PROF:out put file '/tmp/mqa-handbook.T3FM5oNa/short/raw/pmc-0/metrics'
+HIP_PROF:profiling ' /tmp/mqa-handbook.T3FM5oNa/short/bench 256 3 0 pmc'
+HIP_PROF:process begin
+HIP_PROF:process end run total cost:0(s)
+HIP_PROF:finish

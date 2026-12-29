@@ -1,0 +1,16 @@
+RPL: on '261229_170401' from '/opt/dtk/rocprofiler' in '/tmp/mqa-report.8pIzaXyg/extra/waits-1769-0'
+RPL: profiling '"/tmp/mqa-report.8pIzaXyg/bench" "1769" "3" "0" "pmc"'
+RPL: input file 'input.txt'
+RPL: output dir '/tmp/mqa-report.8pIzaXyg/extra/waits-1769-0/tmp/rpl_data_261229_170401_1260'
+RPL: result dir '/tmp/mqa-report.8pIzaXyg/extra/waits-1769-0/tmp/rpl_data_261229_170401_1260/input0_results_261229_170401'
+ROCProfiler: input from "/tmp/mqa-report.8pIzaXyg/extra/waits-1769-0/tmp/rpl_data_261229_170401_1260/input0.xml"
+  gpu_index =
+  kernel = mqa
+  range =
+  4 metrics
+    SQ_WAVE_CYCLES, SQ_WAVE_READY, SQ_WAIT_CNT_VM, SQ_WAIT_CNT_LGKM
+v6c mode=random prefix_tokens=0 random_suffix_tokens=113216
+device=BW1101 arch=gfx938:sramecc+:xnack- CU=64 clock_kHz=1350000
+
+ROCPRofiler: 12 contexts collected, output directory /tmp/mqa-report.8pIzaXyg/extra/waits-1769-0/tmp/rpl_data_261229_170401_1260/input0_results_261229_170401
+File '/tmp/mqa-report.8pIzaXyg/extra/waits-1769-0/out.csv' is generating
