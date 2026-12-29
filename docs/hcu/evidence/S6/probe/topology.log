@@ -1,0 +1,60 @@
+Agent 1
+  Name:                    AMD EPYC 9K84 96-Core Processor
+  Marketing Name:          AMD EPYC 9K84 96-Core Processor
+  Node:                    0
+  BDFID:                   0
+  Compute Unit:            192
+Agent 2
+  Name:                    AMD EPYC 9K84 96-Core Processor
+  Marketing Name:          AMD EPYC 9K84 96-Core Processor
+  Node:                    1
+  BDFID:                   0
+  Compute Unit:            192
+Agent 3
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    2
+  BDFID:                   1280
+  Compute Unit:            64
+Agent 4
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    3
+  BDFID:                   11008
+  Compute Unit:            64
+Agent 5
+  Name:                    gfx938
+  Marketing Name:          BW1100
+  Node:                    4
+  BDFID:                   5120
+  Compute Unit:            64
+Agent 6
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    5
+  BDFID:                   6656
+  Compute Unit:            64
+Agent 7
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    6
+  BDFID:                   34304
+  Compute Unit:            64
+Agent 8
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    7
+  BDFID:                   47104
+  Compute Unit:            64
+Agent 9
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    8
+  BDFID:                   49152
+  Compute Unit:            64
+Agent 10
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    9
+  BDFID:                   40448
+  Compute Unit:            64

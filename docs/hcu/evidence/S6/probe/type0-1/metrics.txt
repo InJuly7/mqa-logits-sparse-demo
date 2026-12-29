@@ -1,0 +1,287 @@
+kernel-name:"_ZN5mqa016kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     0
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      26
+ process id                                328
+ thread id                                 328
+ grid size                                 3396480
+ work group size                           64
+ shared memory size                        0
+ scratch size                              0
+ vgpr count                                48
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.347170(s)
+ processed ALU instructions                16.5192135430(%)
+ performance                               1826.931251(Gflops)
+ shared memory operation                   0
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   98.4373552696(%)
+ L1 cache unit is stalled                  0.0369082496(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.593251(%)
+
+kernel-name:"_ZN5mqa026kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     1
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      34
+ process id                                328
+ thread id                                 328
+ grid size                                 491520
+ work group size                           64
+ shared memory size                        6144
+ scratch size                              0
+ vgpr count                                64
+ sgpr count                                64
+ signal handle                             0x0
+ kernel time                               0.000695(s)
+ processed ALU instructions                17.7178745672(%)
+ performance                               1676.187845(Gflops)
+ shared memory operation                   2547360
+ shared memory bank conflict               50.1133144476(%)
+ L1 cache unit is active                   69.6932509705(%)
+ L1 cache unit is stalled                  3.8718130312(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         87.026730(%)
+
+kernel-name:"_ZN5mqa036kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     2
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      42
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                84
+ sgpr count                                64
+ signal handle                             0x0
+ kernel time                               0.000184(s)
+ processed ALU instructions                63.4921647196(%)
+ performance                               6266.684073(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               30.2239315980(%)
+ L1 cache unit is active                   69.4890824803(%)
+ L1 cache unit is stalled                  13.3906197795(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         73.467322(%)
+
+kernel-name:"_ZN5mqa046kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     3
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      50
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                88
+ sgpr count                                64
+ signal handle                             0x0
+ kernel time                               0.000170(s)
+ processed ALU instructions                66.6664853700(%)
+ performance                               6566.225989(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   73.4239219460(%)
+ L1 cache unit is stalled                  14.2850853843(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.068423(%)
+
+kernel-name:"_ZN5mqa056kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     4
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      58
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                88
+ sgpr count                                64
+ signal handle                             0x0
+ kernel time                               0.000168(s)
+ processed ALU instructions                67.2267310710(%)
+ performance                               6628.642586(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   74.9512192604(%)
+ L1 cache unit is stalled                  14.0447234209(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.121401(%)
+
+kernel-name:"_ZN5mqa066kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     5
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      66
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                88
+ sgpr count                                64
+ signal handle                             0x0
+ kernel time                               0.000157(s)
+ processed ALU instructions                65.1939073171(%)
+ performance                               6322.936864(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   76.1744359841(%)
+ L1 cache unit is stalled                  15.0925219676(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.268811(%)
+
+kernel-name:"_ZN5mqa076kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     6
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      74
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                88
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.000153(s)
+ processed ALU instructions                66.9492228787(%)
+ performance                               6520.712042(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   76.1122704319(%)
+ L1 cache unit is stalled                  15.4749564125(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.247762(%)
+
+kernel-name:"_ZN5mqa086kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     7
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      82
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                92
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.000151(s)
+ processed ALU instructions                65.8976782693(%)
+ performance                               6372.841658(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   76.8271113312(%)
+ L1 cache unit is stalled                  15.7715374352(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.477160(%)
+
+kernel-name:"_ZN5mqa096kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     8
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      90
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                96
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.000141(s)
+ processed ALU instructions                71.3796585700(%)
+ performance                               6972.557191(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   79.4655920826(%)
+ L1 cache unit is stalled                  15.9619366818(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.402167(%)
+
+kernel-name:"_ZN5mqa106kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     9
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      98
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                92
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.000134(s)
+ processed ALU instructions                71.1698600064(%)
+ performance                               6887.341289(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   77.5874289305(%)
+ L1 cache unit is stalled                  17.2743654187(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.361852(%)
+
+kernel-name:"_ZN5mqa116kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     10
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      106
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                92
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.000133(s)
+ processed ALU instructions                70.8987434601(%)
+ performance                               6869.467626(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   77.1112763518(%)
+ L1 cache unit is stalled                  16.7625474818(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         74.395074(%)
+
+kernel-name:"_ZN5mqa126kernelEPKhS1_mPKfmmPKiPfS5_Psi"
+ kernel dispatch index                     11
+ gpu id                                    3
+ dispatch queue id                         0
+ dispatch queue index                      114
+ process id                                328
+ thread id                                 328
+ grid size                                 245760
+ work group size                           64
+ shared memory size                        2048
+ scratch size                              0
+ vgpr count                                92
+ sgpr count                                80
+ signal handle                             0x0
+ kernel time                               0.000125(s)
+ processed ALU instructions                70.4307816370(%)
+ performance                               6728.999928(Gflops)
+ shared memory operation                   636840
+ shared memory bank conflict               0.0000000000(%)
+ L1 cache unit is active                   70.8200179655(%)
+ L1 cache unit is stalled                  5.7911642214(%)
+ L2 cache write unit is stalled            0.0000000000(%)
+ L2 cache hit rate                         72.065885(%)

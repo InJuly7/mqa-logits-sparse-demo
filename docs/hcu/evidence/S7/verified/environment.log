@@ -1,0 +1,87 @@
+26.04.1
+dcc version: 25.10.0-0
+clang version 17.0.0 ([redacted]_______________________________________________ ff5bf917a679c83afe927af051a20b86fef7b07d)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/dtk/llvm/bin
+
+================================= System Management Interface ==================================
+================================================================================================
+Driver Version: 6.4.3-V2.1.2
+================================================================================================
+======================================== End of SMI Log ========================================
+
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU[3]		: fclk clock level: 0 (1300Mhz)
+HCU[3]		: mclk clock level: 0 (875Mhz)
+HCU[3]		: sclk clock level: 8 (1350Mhz)
+HCU[3]		: socclk clock level: 0 (1200Mhz)
+HCU[3]		: pcie clock level: 2 (32.0GT/s, x16 1100Mhz)
+================================================================================================
+======================================== End of SMI Log ========================================
+
+075f2d16965a6a2c1827d89d1c77b971d837a7d3f3064049fa02e40366c56d02  /tmp/mqa-report.koxhPoWk/bench
+79da199434e5ce37d571f595c3e29500bca887ac075468cbd077d1bd6ffd3acf  /opt/dtk/rocprofiler/bin/rocprof
+5fe2db93fb58b7c4e6e5cbf792fa90f81bb660ff54c3556dead235294f3b6a94  /opt/dtk/bin/hipprof
+Agent 1
+  Name:                    AMD EPYC 9K84 96-Core Processor
+  Marketing Name:          AMD EPYC 9K84 96-Core Processor
+  Node:                    0
+  BDFID:                   0
+  Compute Unit:            192
+Agent 2
+  Name:                    AMD EPYC 9K84 96-Core Processor
+  Marketing Name:          AMD EPYC 9K84 96-Core Processor
+  Node:                    1
+  BDFID:                   0
+  Compute Unit:            192
+Agent 3
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    2
+  BDFID:                   1280
+  Compute Unit:            64
+Agent 4
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    3
+  BDFID:                   11008
+  Compute Unit:            64
+Agent 5
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    4
+  BDFID:                   5120
+  Compute Unit:            64
+Agent 6
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    5
+  BDFID:                   6656
+  Compute Unit:            64
+Agent 7
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    6
+  BDFID:                   34304
+  Compute Unit:            64
+Agent 8
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    7
+  BDFID:                   47104
+  Compute Unit:            64
+Agent 9
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    8
+  BDFID:                   49152
+  Compute Unit:            64
+Agent 10
+  Name:                    gfx938
+  Marketing Name:          BW1101
+  Node:                    9
+  BDFID:                   40448
+  Compute Unit:            64

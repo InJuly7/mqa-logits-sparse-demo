@@ -1,0 +1,16 @@
+RPL: on '261229_171147' from '/opt/dtk/rocprofiler' in '/tmp/mqa-report.koxhPoWk/verified/front-256-1'
+RPL: profiling '"/tmp/mqa-report.koxhPoWk/bench" "256" "3" "1" "pmc"'
+RPL: input file 'input.txt'
+RPL: output dir '/tmp/mqa-report.koxhPoWk/verified/front-256-1/tmp/rpl_data_261229_171147_2865'
+RPL: result dir '/tmp/mqa-report.koxhPoWk/verified/front-256-1/tmp/rpl_data_261229_171147_2865/input0_results_261229_171147'
+ROCProfiler: input from "/tmp/mqa-report.koxhPoWk/verified/front-256-1/tmp/rpl_data_261229_171147_2865/input0.xml"
+  gpu_index =
+  kernel = mqa
+  range =
+  8 metrics
+    SQ_WAVES, SQ_INSTS_VMEM_WR, SQ_INSTS_VMEM_RD, SQ_INSTS_VMEM_REPLAY, SQC_ICACHE_HITS, SQC_ICACHE_REQ, SQC_DCACHE_HITS, SQC_DCACHE_REQ
+v6c mode=fake-prefix prefix_tokens=15808 random_suffix_tokens=576
+device=BW1101 arch=gfx938:sramecc+:xnack- CU=64 clock_kHz=1350000
+
+ROCPRofiler: 12 contexts collected, output directory /tmp/mqa-report.koxhPoWk/verified/front-256-1/tmp/rpl_data_261229_171147_2865/input0_results_261229_171147
+File '/tmp/mqa-report.koxhPoWk/verified/front-256-1/out.csv' is generating
